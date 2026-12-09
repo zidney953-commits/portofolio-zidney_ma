@@ -1,355 +1,431 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portofolio Mochammad Zidney Mas'ariellah</title>
-    
-    <!-- ========================================== -->
-    <!-- SECURITY META TAGS (PROTEKSI KEAMANAN WEBSITE) -->
-    <!-- ========================================== -->
-    <meta http-equiv="X-Frame-Options" content="DENY">
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="
-        default-src 'self';
-        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-        font-src 'self' https://fonts.gstatic.com;
-        img-src 'self' data: https:;
-        script-src 'self' 'unsafe-inline';
-        connect-src 'self';
-    ">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mochammad Zidney Mas'ariellah — Portofolio</title>
+  <meta name="description" content="Portofolio Mochammad Zidney Mas'ariellah — desainer grafis, motion animator, operator visual, dan developer aplikasi.">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; script-src 'self'; frame-src 'none'; connect-src 'self';">
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="style.css">
+  <meta property="og:title" content="Mochammad Zidney Mas'ariellah — Portofolio">
+  <meta property="og:description" content="Desainer grafis, motion animator, operator visual & developer aplikasi.">
+  <meta property="og:image" content="assets/img/portrait.webp">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230a0a0a'/%3E%3Cpath d='M32 10 L36 28 L54 32 L36 36 L32 54 L28 36 L10 32 L28 28Z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body oncontextmenu="return false;">
+<body class="is-loading">
 
-    <!-- NAVBAR / HEADER UTAMA -->
-    <header class="navbar">
-        <a href="#" class="brand-name">Portofolio Mochammad Zidney Mas'ariellah</a>
+  <!-- ============ LOADER ============ -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__words"><span class="loader__word" id="loaderWord">Design</span></div>
+    <div class="loader__bottom">
+      <span class="mono loader__label">Memuat portofolio · Zidney</span>
+      <span class="loader__count" id="loaderCount">000</span>
+    </div>
+    <div class="loader__bar"><span id="loaderBar"></span></div>
+  </div>
 
-        <!-- Tombol Menu Garis 3 (Mobile) -->
-        <div class="menu-toggle" id="menu-toggle">
-            <span></span>
-            <span></span>
-            <span></span>
+  <!-- Background huruf berjatuhan (semua halaman) -->
+  <canvas class="bg-rain" id="heroRain" aria-hidden="true"></canvas>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <div class="nav__pill">
+      <a href="#home" class="nav__logo" aria-label="Kembali ke atas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L13.6 10.4 L22 12 L13.6 13.6 L12 22 L10.4 13.6 L2 12 L10.4 10.4Z" fill="currentColor"/></svg>
+      </a>
+      <nav class="nav__links" id="navLinks" aria-label="Navigasi utama">
+        <a href="#home" data-nav="home" class="is-active">Home</a>
+        <a href="#work" data-nav="work">Work</a>
+        <a href="#tools" data-nav="tools">Tools</a>
+        <a href="#expertise" data-nav="expertise">Expertise</a>
+        <a href="#highlights" data-nav="highlights">Highlights</a>
+        <a href="#journey" data-nav="journey">Journey</a>
+        <a href="#gallery" data-nav="gallery">Gallery</a>
+        <a href="#proof" data-nav="proof">Proof</a>
+        <a href="#contact" data-nav="contact" class="nav__mobile-only">Contact</a>
+      </nav>
+      <button class="nav__theme" id="themeToggle" type="button" aria-label="Ganti tema terang/gelap">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="mono" id="themeLabel">DARK</span>
+      </button>
+      <a href="#contact" class="nav__cta">Say hi <span aria-hidden="true">↗</span></a>
+      <button class="nav__burger" id="navBurger" type="button" aria-label="Buka menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="home" data-section="home">
+      <div class="hero__inner container">
+        <div class="hero__text">
+          <p class="eyebrow mono reveal">Collection '26 · @zidneymas</p>
+          <h1 class="hero__name reveal">Mochammad Zidney <span>Mas'ariellah</span></h1>
+          <p class="hero__role reveal">
+            A <span class="hero__rotator" id="roleRotator"><em>Graphic Designer</em></span> based in Indonesia.
+          </p>
+          <p class="hero__desc reveal">
+            Mahasiswa Teknik Informatika yang merancang desain grafis, video animasi, live streaming, hingga UI/UX aplikasi — dengan kreativitas, ketelitian, dan kualitas hasil kerja.
+          </p>
+          <div class="hero__cta reveal">
+            <a href="#work" class="btn btn--solid">Lihat Karya</a>
+            <a href="#tools" class="btn btn--ghost">Jelajahi Tools</a>
+            <a href="#contact" class="btn btn--text">Hubungi saya…</a>
+          </div>
+          <div class="hero__links reveal">
+            <a href="https://www.instagram.com/zidneymas" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+            <a href="https://www.tiktok.com/@zidney_mas" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
+            <a href="https://wa.me/6285156450089" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+            <button type="button" class="kbd-link" data-open-palette><kbd>Ctrl K</kbd> Quick Jump</button>
+          </div>
         </div>
 
-        <!-- Menu Navigasi -->
-        <nav class="nav-links" id="nav-links">
-            <a href="#about">About</a>
-            <a href="#event-doc">Event</a>
-            <a href="#other-works">Works</a>
-            <a href="#proof-works">Proof</a>
-            <a href="#projects-works">Project</a>
-            <a href="#contact">Contact</a>
-        </nav>
-    </header>
-
-    <!-- SECTION HERO UTAMA -->
-    <section id="hero" class="hero-container">
-        <div class="dark-overlay"></div>
-
-        <div class="hero-content">
-            <main class="main-hero">
-                <h1 class="hero-title">PORTOFOLIO</h1>
-                <p class="hero-subtitle">
-                    Desaigner, Animator, Operator Visual<br>
-                    dan Developer Aplikasi
-                </p>
-            </main>
-
-            <footer class="hero-footer">
-                <a href="mailto:zidney953@gmail.com" class="email-link">
-                    <svg class="email-icon" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
-                    </svg>
-                    <span>zidney953@gmail.com</span>
-                </a>
-            </footer>
-        </div>
+        <figure class="portrait reveal" id="portrait" tabindex="0" aria-label="Foto profil. Klik untuk mode sketsa.">
+          <div class="portrait__card" id="portraitCard">
+            <img src="assets/img/portrait.webp" alt="Mochammad Zidney Mas'ariellah" draggable="false">
+            <div class="portrait__shine"></div>
+            <div class="portrait__top mono"><span>@zidneymas</span><span>01 · Portrait</span></div>
+            <div class="portrait__bottom mono"><span id="sketchLabel">Color mode</span><span>Klik untuk sketsa</span></div>
+          </div>
+        </figure>
+      </div>
+      <a href="#work" class="hero__scroll mono" aria-label="Gulir ke bawah">Scroll<span></span></a>
     </section>
 
-    <!-- SECTION ABOUT (TENTANG SAYA) -->
-    <section id="about" class="about-section">
-        <div class="about-container">
-            <div class="about-content">
-                <h2 class="about-title">TENTANG SAYA</h2>
-                <h3 class="about-subtitle">
-                    HALO!<br>
-                    <span>MOCHAMMAD ZIDNEY MAS'ARIELLAH</span>
-                </h3>
-                <p class="about-text">
-                    Saya adalah mahasiswa Teknik Informatika yang memiliki minat dan pengalaman dalam bidang desain grafis, editing, dan multimedia. Terbiasa mengerjakan berbagai proyek desain dan editing secara freelance dengan mengutamakan kreativitas, ketelitian, dan kualitas hasil kerja. Memiliki kemampuan komunikasi yang baik, mampu bekerja sama dalam tim, serta bertanggung jawab dalam menyelesaikan tugas dan proyek sesuai target.
-                </p>
-            </div>
-
-            <div class="about-image">
-                <img src="asset/file_00000000345081f7b6f2d600ed8db18b.png" alt="Foto Zidney" draggable="false">
-            </div>
+    <!-- ============ WORK ============ -->
+    <section class="section" id="work" data-section="work">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow mono reveal">01 · Proyek & karya pilihan</p>
+            <h2 class="title reveal">Karya <em>pilihan</em> &amp; studi kasus</h2>
+            <p class="lead reveal">Dari aplikasi tata usaha hingga poster, logo, motion, dan dokumentasi lapangan. Klik kartu untuk melihat detail &amp; galeri lengkapnya.</p>
+          </div>
+          <div class="chips reveal" id="workFilters" role="tablist" aria-label="Filter karya"></div>
         </div>
+        <div class="work-grid" id="workGrid"></div>
+      </div>
     </section>
 
-    <!-- SECTION PENGALAMAN -->
-    <section id="pengalaman" class="experience-section">
-        <div class="experience-container">
-            <div class="experience-cards">
-                <div class="exp-card">
-                    <h3 class="exp-institution">
-                        <span class="bullet-dot">●</span> Ponpes Madrasah At-Tibyan
-                    </h3>
-                    <ol class="exp-list">
-                        <li>
-                            <strong>Anggota MultiMedia Pondok Pesantren At-Tibyan :</strong>
-                            Mengelola kebutuhan multimedia pondok, meliputi dokumentasi, desain dan editing konten, live streaming menggunakan OBS/vMix, mengoperasi Sound system. (3 Tahun)
-                        </li>
-                        <li>
-                            <strong>Anggota OSIS Divisi PDD :</strong>
-                            Mengelola dokumentasi, desain dan editing konten.
-                        </li>
-                    </ol>
-                </div>
-
-                <div class="exp-card">
-                    <h3 class="exp-institution">
-                        <span class="bullet-dot">●</span> Universitas Islam Negri Malang
-                    </h3>
-                    <ol class="exp-list">
-                        <li>
-                            <strong>Anggota Publikasi Podcast Logika Muda :</strong>
-                            Mempublikasi hasil dari podcast.
-                        </li>
-                        <li>
-                            <strong>Anggota Statik 2026 Divisi PDD :</strong>
-                            Mengelola dokumentasi, desain, Video animasi/video bumper dan editing konten.
-                        </li>
-                        <li>
-                            <strong>Anggota Developer Aplikasi :</strong>
-                            Mengelola Desain UI/UX Website/Aplikasi (Tahap belajar)
-                        </li>
-                    </ol>
-                </div>
-            </div>
-
-            <div class="experience-media">
-                <h2 class="experience-title">PENGALAMAN</h2>
-                <div class="exp-image-wrapper">
-                    <img src="asset/file_00000000efb4820bba90750b09828beb.jpg" alt="Dokumentasi Pengalaman PDD" draggable="false">
-                </div>
-            </div>
+    <!-- ============ TOOLS ============ -->
+    <section class="section" id="tools" data-section="tools">
+      <div class="tool-marquee" aria-hidden="true"><div class="tool-marquee__track" id="toolMarquee"></div></div>
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow mono reveal">02 · Tools &amp; keterampilan</p>
+            <h2 class="title reveal">Alat &amp; <em>keahlian</em> yang saya pakai berkarya</h2>
+          </div>
+          <p class="lead reveal">Perangkat dan keterampilan yang saya gunakan sehari-hari — dari layar editor sampai meja mixer. Klik kartu untuk melihat proyek terkait.</p>
         </div>
+        <div class="chips reveal" id="toolFilters"></div>
+        <div class="tool-grid" id="toolGrid"></div>
+      </div>
     </section>
 
-    <!-- SECTION KETERAMPILAN -->
-    <section id="skills" class="skills-section">
-        <div class="skills-container">
-            <div class="skills-images">
-                <div class="skill-img-box">
-                    <img src="asset/1787892298918.jpg" alt="Operasi Sound System" draggable="false">
-                </div>
-                <div class="skill-img-box">
-                    <img src="asset/file_00000000879c81fa8abd8515e9370063.jpg" alt="Setup Live Streaming" draggable="false">
-                </div>
-            </div>
-
-            <div class="skills-content">
-                <h2 class="skills-title">KETERAMPILAN</h2>
-                <div class="skills-grid">
-                    <div class="skill-pill">Video Editing</div>
-                    <div class="skill-pill">Live Streaming</div>
-                    <div class="skill-pill">Desain & Konten</div>
-                    <div class="skill-pill">Mengoperasi Sound System</div>
-                </div>
-            </div>
+    <!-- ============ EXPERTISE ============ -->
+    <section class="section" id="expertise" data-section="expertise">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow mono reveal">03 · Keahlian &amp; cara kerja</p>
+            <h2 class="title reveal">Cara saya <em>menghidupkan</em> ide</h2>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm reveal" id="expandAll">Buka semua ＋</button>
         </div>
+        <div class="accordion" id="accordion"></div>
+      </div>
     </section>
 
-    <!-- SECTION EVENT DOCUMENTATION -->
-    <section id="event-doc" class="event-doc-section">
-        <div class="event-doc-container">
-            <div class="event-doc-content">
-                <h2 class="event-doc-title">
-                    <span>EVENT</span>
-                    <span>DOCUMENTATION</span>
-                </h2>
-                <a href="gallery.html" class="selengkapnya-link">
-                    SELENGKAPNYA <span class="arrow-line">────────►</span>
-                </a>
+    <!-- ============ HIGHLIGHTS / ABOUT ============ -->
+    <section class="section" id="highlights" data-section="highlights">
+      <div class="container">
+        <div class="stats" id="stats"></div>
+        <div class="about">
+          <div class="about__text">
+            <p class="eyebrow mono reveal">04 · Tentang saya</p>
+            <h2 class="title reveal">Merangkai visual dengan <em>rasa</em> &amp; <em>gerak</em></h2>
+            <p class="reveal">Halo! Saya <strong>Mochammad Zidney Mas'ariellah</strong>, mahasiswa Teknik Informatika yang memiliki minat dan pengalaman dalam bidang desain grafis, editing, dan multimedia.</p>
+            <p class="reveal">Terbiasa mengerjakan berbagai proyek desain dan editing secara freelance dengan mengutamakan kreativitas, ketelitian, dan kualitas hasil kerja. Memiliki kemampuan komunikasi yang baik, mampu bekerja sama dalam tim, serta bertanggung jawab dalam menyelesaikan tugas dan proyek sesuai target.</p>
+            <div class="about__actions reveal">
+              <a href="#journey" class="btn btn--solid btn--sm">Lihat perjalanan</a>
+              <button type="button" class="chip-copy" data-copy="zidney953@gmail.com">
+                <span>zidney953@gmail.com</span><span class="chip-copy__icon" aria-hidden="true">⧉</span>
+              </button>
             </div>
-
-            <div class="event-doc-preview">
-                <div class="preview-img-box img-left">
-                    <img src="asset/IMG_0249.JPG" alt="Dokumentasi Event" draggable="false">
+          </div>
+          <div class="lanyard reveal" id="lanyard">
+            <svg class="lanyard__svg" aria-hidden="true">
+              <path id="strapBand" class="lanyard__band" d="M0 0" fill="none" stroke-linecap="butt"/>
+              <path id="strapShine" class="lanyard__shine" d="M0 0" fill="none"/>
+              <text id="strapText" class="lanyard__text" dominant-baseline="middle"><textPath href="#strapBand" startOffset="14">ZIDNEY · MULTIMEDIA · ZIDNEY · MULTIMEDIA · ZIDNEY · MULTIMEDIA · ZIDNEY · MULTIMEDIA</textPath></text>
+            </svg>
+            <div class="idholder" id="idHolder">
+              <div class="lanyard__clip"><span></span></div>
+              <div class="idcard" id="idcard" tabindex="0" aria-label="Kartu identitas. Klik untuk membalik, tarik untuk meregangkan tali.">
+                <div class="idcard__face idcard__front">
+                  <div class="idcard__hole"></div>
+                  <img src="assets/img/portrait.webp" alt="Foto Zidney" draggable="false">
+                  <div class="idcard__info">
+                    <span class="mono">ID · 2026</span>
+                    <strong>Zidney Mas'ariellah</strong>
+                    <span>Designer · Animator · Dev</span>
+                  </div>
                 </div>
-                <div class="preview-img-box img-right">
-                    <img src="asset/DSC01050.JPG" alt="Dokumentasi Event" draggable="false">
+                <div class="idcard__face idcard__back">
+                  <div class="idcard__hole"></div>
+                  <span class="mono idcard__back-label">Scan · Follow Instagram</span>
+                  <div class="idcard__qr"><img src="assets/img/qr-instagram.png" alt="QR code Instagram @zidneymas" draggable="false"></div>
+                  <a class="idcard__ig" href="https://www.instagram.com/zidneymas" target="_blank" rel="noopener noreferrer">@zidneymas ↗</a>
                 </div>
+              </div>
             </div>
+            <p class="lanyard__hint mono">Tarik kartunya · klik untuk membalik</p>
+          </div>
         </div>
+      </div>
     </section>
 
-    <!-- SECTION MY OTHER WORKS -->
-    <section id="other-works" class="event-doc-section">
-        <div class="event-doc-container">
-            <div class="event-doc-content">
-                <h2 class="event-doc-title">
-                    <span>MY OTHER</span>
-                    <span>WORKS</span>
-                </h2>
-                <a href="works.html" class="selengkapnya-link">
-                    SELENGKAPNYA <span class="arrow-line">────────►</span>
-                </a>
-            </div>
-
-            <div class="event-doc-preview">
-                <div class="preview-img-box img-left">
-                    <img src="asset/Proyek Baru 32 [353A3D6].png" alt="Logika Muda" draggable="false">
-                </div>
-                <div class="preview-img-box img-right">
-                    <img src="asset/VID_20260626_015616_210.jpg" alt="Poster Mission Complete" draggable="false">
-                </div>
-            </div>
+    <!-- ============ JOURNEY ============ -->
+    <section class="section" id="journey" data-section="journey">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow mono reveal">05 · Pendidikan, pengalaman &amp; organisasi</p>
+            <h2 class="title reveal">Jejak <em>perjalanan</em> saya</h2>
+          </div>
+          <div class="pager reveal" id="journeyPager"></div>
         </div>
+        <div class="journey" id="journey-track"></div>
+      </div>
     </section>
 
-    <!-- SECTION BUKTI PEKERJAAN SAYA -->
-    <section id="proof-works" class="event-doc-section">
-        <div class="event-doc-container">
-            <div class="event-doc-content">
-                <h2 class="event-doc-title proof-title">
-                    <span>BUKTI PEKERJAAN SAYA</span>
-                    <span>DI DESAGNER/ANIMATOR</span>
-                    <span>& TURUN LAPANGAN</span>
-                </h2>
-                <a href="proof.html" class="selengkapnya-link">
-                    SELENGKAPNYA <span class="arrow-line">────────►</span>
-                </a>
-            </div>
-
-            <div class="event-doc-preview">
-                <div class="preview-img-box img-left proof-img-left">
-                    <img src="asset/file_00000000efb4820bba90750b09828beb.jpg" alt="Turun Lapangan Mixer Sound" draggable="false">
-                </div>
-                <div class="preview-img-box img-right proof-img-right">
-                    <img src="asset/Screenshot_20260831_134028_Alight Motion.jpg" alt="UI Alight Motion Animator" draggable="false">
-                </div>
-            </div>
+    <!-- ============ GALLERY ============ -->
+    <section class="section gallery" id="gallery" data-section="gallery">
+      <canvas class="gallery__rain" id="galleryRain" aria-hidden="true"></canvas>
+      <div class="gallery__stage" id="galleryStage">
+        <div class="gallery__center reveal">
+          <p class="eyebrow mono">06 · Event &amp; dokumentasi</p>
+          <h2 class="title">Event &amp; <em>dokumentasi</em></h2>
+          <p>Momen yang saya abadikan dan tangani — wisuda, haflah, halal bihalal, perayaan milad, hingga kegiatan harian pondok. Arahkan kursor dan klik foto untuk melihat lebih dekat.</p>
+          <p class="mono gallery__count" id="galleryCount"></p>
+          <button type="button" class="btn btn--solid btn--sm" id="galleryAll">Lihat semua foto →</button>
         </div>
+      </div>
     </section>
 
-    <!-- SECTION PROYEK DAN KARYA -->
-    <section id="projects-works" class="event-doc-section">
-        <div class="event-doc-container project-container">
-            <div class="event-doc-content project-content">
-                <h2 class="event-doc-title project-title">
-                    <span>PROYEK DAN KARYA</span>
-                    <span class="subtitle-tag">[ PEMBUATAN APLIKASI ]</span>
-                </h2>
-                <a href="projects.html" class="selengkapnya-link">
-                    SELENGKAPNYA <span class="arrow-line">────────►</span>
-                </a>
-                <p class="project-description">
-                    Merancang tampilan dan tata letak antarmuka aplikasi dengan memperhatikan struktur halaman, navigasi, konsistensi desain, serta kenyamanan pengguna. Berperan dalam pengembangan bagian front-end untuk mengimplementasikan desain UI/UX ke dalam tampilan aplikasi yang responsif dan mudah digunakan.
-                </p>
-            </div>
-
-            <div class="event-doc-preview project-preview">
-                <div class="preview-img-box project-img-single">
-                    <img src="asset/Screenshot 2026-08-31 174022.png" alt="Preview UI/UX Pembuatan Aplikasi" draggable="false">
-                </div>
-            </div>
+    <!-- ============ PROOF ============ -->
+    <section class="section" id="proof" data-section="proof">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow mono reveal">07 · Bukti pekerjaan</p>
+            <h2 class="title reveal">Bukti <em>kerja</em> &amp; turun lapangan</h2>
+          </div>
+          <p class="lead reveal">Tangkapan layar proses animasi di Alight Motion dan dokumentasi saat menangani live streaming &amp; sound system secara langsung.</p>
         </div>
+        <div class="chips reveal" id="proofFilters"></div>
+        <div class="proof-grid" id="proofGrid"></div>
+        <div class="center reveal"><button type="button" class="btn btn--ghost btn--sm" id="proofMore">Tampilkan semua</button></div>
+      </div>
     </section>
 
-    <!-- SECTION CONTACT / TERIMA KASIH -->
-    <section id="contact" class="contact-section">
-        <div class="contact-frame">
-            <div class="bg-circle"></div>
-
-            <div class="contact-left">
-                <h2 class="contact-title">TERIMA KASIH</h2>
-                <p class="contact-text">
-                    Terima kasih telah meluangkan waktu untuk melihat portofolio ini. Semoga informasi yang disampaikan dapat memberikan gambaran mengenai kemampuan, pengalaman, dan potensi yang saya miliki. Saya terbuka untuk kesempatan belajar, bekerja sama, dan berkembang bersama.
-                </p>
-
-                <div class="contact-card">
-                    <div class="contact-list">
-                        <!-- Instagram -->
-                        <a href="https://www.instagram.com/zidneymas?igsi=ZHNzY2hvOTAzYjJn" target="_blank" rel="noopener noreferrer" class="contact-row">
-                            <img src="asset/instagram-icon.png" alt="Instagram" class="contact-icon-img" draggable="false">
-                            <span class="contact-link-text">@zidneymas</span>
-                        </a>
-
-                        <!-- TikTok -->
-                        <a href="https://www.tiktok.com/@zidney_mas" target="_blank" rel="noopener noreferrer" class="contact-row">
-                            <img src="asset/tiktok-icon.png" alt="TikTok" class="contact-icon-img" draggable="false">
-                            <span class="contact-link-text">@zidney_mas</span>
-                        </a>
-
-                        <!-- WhatsApp -->
-                        <a href="https://wa.me/6285156450089" target="_blank" rel="noopener noreferrer" class="contact-row">
-                            <img src="asset/whatsapp-icon.png" alt="WhatsApp" class="contact-icon-img" draggable="false">
-                            <span class="contact-link-text">WhatsApp</span>
-                        </a>
-
-                        <!-- Email & Link Drive -->
-                        <div class="contact-bottom-group">
-                            <a href="mailto:zidney953@gmail.com" class="contact-row">
-                                <img src="asset/email-icon.png" alt="Email" class="contact-icon-img" draggable="false">
-                                <span class="contact-link-text">zidney953@gmail.com</span>
-                            </a>
-                            <a href="https://drive.google.com/drive/folders/14sTaW-3i0VrBvCl2-LsJt7bPXRmyvS1y" target="_blank" rel="noopener noreferrer" class="drive-link-text">
-                                Klik Link Hasil Video Editing Me
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="contact-right">
-                <img src="asset/17-photo.png" alt="Mochammad Zidney" class="zidney-portrait" draggable="false">
-            </div>
+    <!-- ============ SERTIFIKAT ============ -->
+    <section class="section certs" id="certs" data-section="proof">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow mono reveal">08 · Sertifikat</p>
+            <h2 class="title reveal">Sertifikat &amp; <em>pengakuan</em></h2>
+          </div>
+          <p class="lead reveal">Sertifikat dari kepengurusan multimedia pondok dan kepanitiaan acara kampus. Klik sertifikat untuk melihat ukuran penuh.</p>
         </div>
+        <div class="cert-nav" id="certNav" hidden>
+          <span class="cert-nav__count mono" id="certCount"></span>
+          <button type="button" id="certPrev" aria-label="Sertifikat sebelumnya">←</button>
+          <button type="button" id="certNext" aria-label="Sertifikat berikutnya">→</button>
+        </div>
+        <div class="cert-grid" id="certGrid" tabindex="0" aria-label="Daftar sertifikat, geser ke kanan untuk melihat lainnya"></div>
+      </div>
     </section>
 
-    <!-- SCRIPT TAMPILAN MOBILE & PROTEKSI WEBPAGE -->
-    <script>
-        // LOGIKA MENU NAVIGASI MOBILE (POP-UP TOGGLE)
-        document.addEventListener('DOMContentLoaded', function() {
-            const menuToggle = document.getElementById('menu-toggle');
-            const navLinks = document.getElementById('nav-links');
+    <!-- ============ MARQUEE ============ -->
+    <div class="big-marquee" aria-hidden="true">
+      <div class="big-marquee__track">
+        <span>Terus berkarya · <em>Design</em> · Create · <em>Inspire</em> · </span>
+        <span>Terus berkarya · <em>Design</em> · Create · <em>Inspire</em> · </span>
+      </div>
+    </div>
 
-            if (menuToggle && navLinks) {
-                // Klik ikon garis 3 untuk buka / tutup menu
-                menuToggle.addEventListener('click', function() {
-                    navLinks.classList.toggle('active');
-                });
+    <!-- ============ CONTACT ============ -->
+    <section class="contact" id="contact" data-section="contact">
+      <canvas class="contact__stars" id="contactStars" aria-hidden="true"></canvas>
+      <div class="container contact__inner">
+        <p class="eyebrow mono reveal">Siap berkolaborasi</p>
+        <h2 class="contact__title reveal">Mari wujudkan<br><em>karya</em> berikutnya bersama.</h2>
+        <p class="mono contact__sub reveal">Desain · Motion · Live streaming · UI/UX</p>
 
-                // Otomatis menutup menu setelah link diklik
-                const links = navLinks.querySelectorAll('a');
-                links.forEach(function(link) {
-                    link.addEventListener('click', function() {
-                        navLinks.classList.remove('active');
-                    });
-                });
-            }
-        });
+        <div class="contact__card reveal" id="contactCard">
+          <div class="contact__card-inner">
+            <img src="assets/img/portrait-armor.webp" alt="" draggable="false">
+            <div class="contact__card-info">
+              <span class="mono">Open for collaboration</span>
+              <strong>Mochammad Zidney Mas'ariellah</strong>
+              <span>Designer · Animator · Visual Operator · App Dev</span>
+            </div>
+          </div>
+        </div>
 
-        // PROTEKSI KONTEN (Mencegah Klik Kanan & Shortcut Inspect Element)
-        document.addEventListener('contextmenu', event => event.preventDefault());
+        <div class="contact__actions reveal">
+          <button type="button" class="chip-copy chip-copy--lg" data-copy="zidney953@gmail.com">
+            <span>zidney953@gmail.com</span><span class="chip-copy__icon" aria-hidden="true">⧉</span>
+          </button>
+          <button type="button" class="btn btn--solid" id="openForm">Kirim pesan →</button>
+          <a href="https://drive.google.com/drive/folders/14sTaW-3i0VrBvCl2-LsJt7bPXRmyvS1y" class="btn btn--text" target="_blank" rel="noopener noreferrer">Hasil video editing ↗</a>
+        </div>
 
-        document.onkeydown = function (e) {
-            if (e.keyCode == 123) return false; // F12
-            if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false; // Ctrl+Shift+I
-            if (e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) return false; // Ctrl+Shift+C
-            if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false; // Ctrl+Shift+J
-            if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false; // Ctrl+U
-        };
-    </script>
+        <div class="socials reveal">
+          <a href="https://www.instagram.com/zidneymas" target="_blank" rel="noopener noreferrer"><span class="mono">IG</span>@zidneymas</a>
+          <a href="https://www.tiktok.com/@zidney_mas" target="_blank" rel="noopener noreferrer"><span class="mono">TT</span>@zidney_mas</a>
+          <a href="https://wa.me/6285156450089" target="_blank" rel="noopener noreferrer"><span class="mono">WA</span>WhatsApp</a>
+          <a href="mailto:zidney953@gmail.com"><span class="mono">@</span>Email</a>
+        </div>
+      </div>
+
+      <footer class="footer container">
+        <div class="footer__links">
+          <a href="#work">Work</a><a href="#tools">Tools</a><a href="#gallery">Gallery</a><a href="#proof">Proof</a>
+        </div>
+        <span class="footer__status"><i></i> Tersedia untuk proyek &amp; kolaborasi</span>
+        <span class="mono">© <span id="year">2026</span> Zidney Mas'ariellah</span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- ============ FLOATING UI ============ -->
+  <button type="button" class="float float--left" id="kbdHelp"><span class="mono">⌨ Keyboard nav</span><kbd>?</kbd></button>
+  <div class="float float--right">
+    <div class="mini" id="musicMini" role="group" aria-label="Kontrol musik"><button type="button" class="mini__btn" id="musicPrev" aria-label="Lagu sebelumnya"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button type="button" class="mini__btn mini__play" id="musicPlay" aria-label="Putar musik" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button><button type="button" class="mini__btn" id="musicNext" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button></div>
+    <button type="button" class="float__btn float__btn--icon" id="toTop" aria-label="Kembali ke atas">↑</button>
+  </div>
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ============ MODALS ============ -->
+  <div class="modal" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel modal__panel--wide">
+      <button class="modal__close" type="button" data-close aria-label="Tutup">✕</button>
+      <div class="pm">
+        <div class="pm__head">
+          <p class="mono pm__meta" id="pmMeta"></p>
+          <h3 class="pm__title" id="pmTitle"></h3>
+          <div class="pm__tags" id="pmTags"></div>
+        </div>
+        <div class="pm__viewer">
+          <button class="pm__nav pm__nav--prev" type="button" id="pmPrev" aria-label="Sebelumnya">←</button>
+          <div class="pm__stage" id="pmStage"></div>
+          <button class="pm__nav pm__nav--next" type="button" id="pmNext" aria-label="Berikutnya">→</button>
+          <span class="pm__counter mono" id="pmCounter"></span>
+        </div>
+        <div class="pm__thumbs" id="pmThumbs"></div>
+        <div class="pm__body">
+          <div><p class="mono pm__label">Tentang proyek</p><p id="pmDesc"></p></div>
+          <div><p class="mono pm__label">Peran saya</p><ul id="pmRoles"></ul></div>
+          <div><p class="mono pm__label">Detail</p><dl id="pmFacts"></dl><div id="pmLinks"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="toolModal" role="dialog" aria-modal="true" aria-labelledby="tmTitle" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel">
+      <button class="modal__close" type="button" data-close aria-label="Tutup">✕</button>
+      <div class="tm" id="tmBody"></div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <div class="lightbox__backdrop" data-close></div>
+    <button class="modal__close" type="button" data-close aria-label="Tutup">✕</button>
+    <button class="lightbox__nav lightbox__nav--prev" type="button" id="lbPrev" aria-label="Sebelumnya">←</button>
+    <figure class="lightbox__figure"><img id="lbImg" alt="" draggable="false"><figcaption id="lbCap" class="mono"></figcaption></figure>
+    <button class="lightbox__nav lightbox__nav--next" type="button" id="lbNext" aria-label="Berikutnya">→</button>
+  </div>
+
+  <div class="modal" id="formModal" role="dialog" aria-modal="true" aria-labelledby="fmTitle" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel modal__panel--form">
+      <button class="modal__close" type="button" data-close aria-label="Tutup">✕</button>
+      <div class="fm">
+        <div class="fm__side">
+          <p class="eyebrow mono">Pesan langsung</p>
+          <h3 id="fmTitle" class="fm__title">Mulai <em>percakapan.</em></h3>
+          <p>Ceritakan ide, kebutuhan desain, video, atau acara yang butuh live streaming. Pesan akan dibuka di WhatsApp atau aplikasi email kamu.</p>
+          <ul class="fm__list mono">
+            <li>✉ zidney953@gmail.com</li>
+            <li>☏ +62 851-5645-0089</li>
+            <li>◎ Biasanya membalas dalam 1×24 jam</li>
+          </ul>
+        </div>
+        <form class="fm__form" id="contactForm" novalidate>
+          <div class="fm__row">
+            <label>Nama<input name="name" required autocomplete="name" placeholder="Nama kamu"></label>
+            <label>Kontak<input name="contact" autocomplete="email" placeholder="Email / no. WA"></label>
+          </div>
+          <fieldset class="fm__types">
+            <legend class="mono">Jenis kebutuhan</legend>
+            <div class="chips" id="formTypes"></div>
+          </fieldset>
+          <label>Pesan<textarea name="message" rows="5" required maxlength="1200" placeholder="Halo Zidney, saya ingin…"></textarea></label>
+          <div class="fm__foot">
+            <span class="mono fm__count" id="msgCount">0 / 1200</span>
+            <div class="fm__send">
+              <button type="submit" class="btn btn--ghost btn--sm" data-via="email">Kirim via Email</button>
+              <button type="submit" class="btn btn--solid btn--sm" data-via="wa">Kirim via WhatsApp</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="palette" role="dialog" aria-modal="true" aria-label="Quick jump" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel modal__panel--palette">
+      <input type="text" id="paletteInput" placeholder="Lompat ke… (ketik nama bagian atau aksi)" autocomplete="off" aria-label="Cari bagian">
+      <ul id="paletteList" role="listbox"></ul>
+      <p class="mono palette__hint">↑↓ pilih · Enter buka · Esc tutup</p>
+    </div>
+  </div>
+
+  <div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Pintasan keyboard" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel modal__panel--palette">
+      <button class="modal__close" type="button" data-close aria-label="Tutup">✕</button>
+      <h3 class="fm__title">Pintasan <em>keyboard</em></h3>
+      <dl class="shortcuts">
+        <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>Lompat ke bagian</dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt><dd>Quick jump</dd>
+        <dt><kbd>T</kbd></dt><dd>Ganti tema terang/gelap</dd>
+        <dt><kbd>M</kbd></dt><dd>Putar/jeda musik</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Navigasi galeri di dalam modal</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Tutup jendela</dd>
+      </dl>
+    </div>
+  </div>
+
+  <script src="icons.js"></script>
+  <script src="data.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

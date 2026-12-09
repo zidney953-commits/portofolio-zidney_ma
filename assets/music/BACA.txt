@@ -1,0 +1,5 @@
+Taruh file MP3 lagu di folder ini dengan nama PERSIS:
+
+victory.mp3
+
+Judul & nama file diatur di data.js (bagian MUSIC). Kalau filenya belum ada, website memunculkan pesan "File lagu belum ada".
