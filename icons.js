@@ -20,6 +20,10 @@ const ICONS = {
   canva:       { name: "Canva",             img: "assets/icons/canva.webp" },
   corel:       { name: "CorelDRAW",         img: "assets/icons/corel.webp" },
   illustrator: { name: "Adobe Illustrator", img: "assets/icons/illustrator.webp" },
+  photoshop:   { name: "Adobe Photoshop",   img: "assets/icons/photoshop.webp" },
+  affinity:    { name: "Affinity",          img: "assets/icons/affinity.webp" },
+  pinterest:   { name: "Pinterest",         img: "assets/icons/pinterest.webp" },
+  vscode:      { name: "Visual Studio Code", img: "assets/icons/vscode.webp" },
   obs:         { name: "OBS Studio",        img: "assets/icons/obs.webp" },
   vmix:        { name: "vMix",              img: "assets/icons/vmix.webp" },
   speaker:     { name: "Sound System",      img: "assets/icons/speaker.webp", mono: true },
@@ -33,4 +37,4 @@ const ICONS = {
 };
 
 /* Urutan logo yang berjalan di marquee bagian Tools */
-const MARQUEE_ICONS = ["alight", "capcut", "figma", "canva", "corel", "illustrator", "obs", "vmix", "html"];
+const MARQUEE_ICONS = ["alight", "capcut", "figma", "canva", "corel", "illustrator", "photoshop", "affinity", "pinterest", "obs", "vmix", "html", "vscode"];

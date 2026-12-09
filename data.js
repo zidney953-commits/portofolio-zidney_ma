@@ -21,6 +21,20 @@ const CATEGORIES = [
   { id: "field", label: "Lapangan" },
 ];
 
+/* Dua bidang portofolio. Proyek otomatis masuk bidang sesuai kategorinya (cats). */
+const FIELDS = [
+  {
+    id: "media", no: "01", title: "Multimedia &", em: "editing visual",
+    desc: "Desain grafis, branding, motion & video editing, hingga dokumentasi dan live streaming di lapangan.",
+    cats: ["motion", "design", "brand", "field"],
+  },
+  {
+    id: "it", no: "02", title: "TI &", em: "developer",
+    desc: "UI/UX, pengembangan aplikasi, dan front-end web sebagai mahasiswa Teknik Informatika.",
+    cats: ["app"],
+  },
+];
+
 const PROJECTS = [
   {
     id: "spp-tpi",
@@ -61,8 +75,9 @@ const PROJECTS = [
     title: "Motion & Video Animasi",
     category: "motion",
     year: "2026",
-    cover: IMG("motion-7"),
-    coverPos: "center 62%",
+    featured: true,
+    cover: IMG("logo-reveal-3d-poster"),
+    coverVideo: "assets/video/logo-reveal-3d.mp4",
     summary:
       "Video animasi, bumper, dan editing konten yang dikerjakan di Alight Motion — dari keyframe hingga ekspor akhir.",
     description:
@@ -70,7 +85,16 @@ const PROJECTS = [
     roles: ["Motion graphic & animasi", "Video bumper", "Video editing"],
     tags: ["Alight Motion", "Bumper", "Editing"],
     facts: { Tools: "Alight Motion", Output: "Video animasi & bumper" },
-    video: { src: "assets/video/motion-demo.mp4", poster: IMG("motion-demo-poster"), cap: "Rekaman layar proses animasi" },
+    videos: [
+      { src: "assets/video/bumper-statik-2026.mp4", poster: IMG("bumper-statik-2026-poster"), cap: "Hasil editing — Bumper Statik 2026" },
+      { src: "assets/video/bumper-guest-lecture.mp4", poster: IMG("bumper-guest-lecture-poster"), cap: "Hasil editing — Bumper International Guest Lecture" },
+      { src: "assets/video/bumper-1.mp4", poster: IMG("bumper-1-poster"), cap: "Hasil editing — Bumper Halal Bihalal & Milad ke-2 Istabana" },
+      { src: "assets/video/motion-demo.mp4", poster: IMG("motion-demo-poster"), cap: "Rekaman layar proses animasi" },
+      { src: "assets/video/logo-reveal-1.mp4", poster: IMG("logo-reveal-1-poster"), cap: "Logo reveal STATIK — 16:9" },
+      { src: "assets/video/logo-reveal-timeline.mp4", poster: IMG("logo-reveal-timeline-poster"), cap: "Logo reveal STATIK — versi story 9:16" },
+      { src: "assets/video/logo-reveal-3d.mp4", poster: IMG("logo-reveal-3d-poster"), cap: "Logo reveal 3D — UIN Malang" },
+      { src: "assets/video/logo-reveal-2.mp4", poster: IMG("logo-reveal-2-poster"), cap: "Logo reveal Himpunan Mahasiswa TI — 9:16" },
+    ],
     images: [
       { src: IMG("motion-1"), cap: "Animasi logo Podcast Logika Muda" },
       { src: IMG("motion-2"), cap: "Rules & guidelines — Statik 2026" },
@@ -112,7 +136,7 @@ const PROJECTS = [
     cover: IMG("poster-habis-gelap"),
     summary: "Poster acara, ucapan, dan konten feed untuk pondok, komunitas, dan kebutuhan freelance.",
     description:
-      "Kumpulan poster dan konten media sosial — dari poster \"Habis Gelap Terbitlah Terang\", poster Haul, \"Mission Complete\", Ngabari, Gathering vol. 2, hingga ajakan follow media sosial TPI Porong. Setiap desain disesuaikan dengan karakter acara dan audiensnya.",
+      "Kumpulan poster dan konten media sosial — dari poster \"Habis Gelap Terbitlah Terang\", poster Haul, \"Mission Complete\", Ngabari, Gathering vol. 2, ajakan follow media sosial TPI Porong, hingga poster Open Recruitment UINUX 2026–2027. Setiap desain disesuaikan dengan karakter acara dan audiensnya.",
     roles: ["Konsep visual", "Layout & tipografi", "Editing foto"],
     tags: ["Poster", "Feed", "Freelance"],
     facts: { Format: "Poster & feed", Klien: "Pondok, komunitas, freelance" },
@@ -123,6 +147,7 @@ const PROJECTS = [
       { src: IMG("poster-ngabari"), cap: "Poster Ngabari" },
       { src: IMG("poster-gathering"), cap: "Gathering vol. 2" },
       { src: IMG("poster-follow-tpi"), cap: "Follow media sosial TPI Porong" },
+      { src: IMG("journey-uinux-oprec"), cap: "Poster Open Recruitment Pengurus UINUX 2026–2027" },
     ],
   },
   {
@@ -217,6 +242,9 @@ const TOOLS = [
   { name: "Alight Motion", icons: ["alight"], group: "visual", level: "Utama", years: "Harian", desc: "Video editing, animasi keyframe, video bumper, motion graphic, dan lainnya.", projects: ["motion", "istabana", "posters", "logos"] },
   { name: "Video Editing", icons: ["alight", "capcut"], group: "visual", level: "Utama", years: "Freelance", desc: "Memotong, menyusun, dan memoles video acara maupun konten media sosial menggunakan Alight Motion.", projects: ["motion"] },
   { name: "Desain Grafis", icons: ["alight", "figma", "canva", "corel"], group: "visual", level: "Utama", years: "Freelance", desc: "Poster, feed, banner, frame, dan materi publikasi acara dengan Alight Motion, Figma, Canva, dan CorelDRAW.", projects: ["istabana", "posters", "merch"] },
+  { name: "Affinity", icons: ["affinity"], group: "visual", level: "Mahir", years: "Proyek", desc: "Desain grafis: poster, feed, dan materi publikasi dengan Affinity.", projects: ["posters", "istabana"] },
+  { name: "Adobe Photoshop", icons: ["photoshop"], group: "visual", level: "Mahir", years: "Proyek", desc: "Desain grafis dan editing foto: retouch, manipulasi, dan komposisi visual.", projects: ["posters", "istabana"] },
+  { name: "Pinterest", icons: ["pinterest"], group: "visual", level: "Pendukung", years: "Harian", desc: "Mencari referensi desain, inspirasi layout, dan elemen visual sebelum mulai berkarya.", projects: ["posters", "istabana", "logos"] },
   { name: "Branding & Logo", icons: ["alight", "illustrator"], group: "visual", level: "Mahir", years: "Proyek", desc: "Merancang logo dan identitas visual dengan Alight Motion dan Adobe Illustrator.", projects: ["logos", "logika-muda"] },
   { name: "OBS Studio", icons: ["obs"], group: "broadcast", level: "Mahir", years: "3 tahun", desc: "Live streaming acara: mengatur scene, overlay, dan sumber video/audio.", projects: ["live"] },
   { name: "vMix", icons: ["vmix"], group: "broadcast", level: "Mahir", years: "3 tahun", desc: "Live streaming multi-kamera dan switching untuk acara besar.", projects: ["live"] },
@@ -224,6 +252,7 @@ const TOOLS = [
   { name: "Dokumentasi", icons: ["camera"], group: "broadcast", level: "Mahir", years: "3 tahun", desc: "Foto & video dokumentasi kegiatan pondok, OSIS, dan acara kampus.", projects: ["live"] },
   { name: "UI/UX Design (Figma)", icons: ["figma"], group: "dev", level: "Belajar", years: "Proyek", desc: "Mendesain struktur halaman, navigasi, dan konsistensi tampilan untuk web & mobile.", projects: ["spp-tpi"] },
   { name: "Front-end Web (HTML/CSS)", icons: ["html"], group: "dev", level: "Belajar", years: "Proyek", desc: "Mengimplementasikan desain UI menjadi tampilan yang responsif.", projects: ["spp-tpi"] },
+  { name: "Visual Studio Code", icons: ["vscode"], group: "dev", level: "Belajar", years: "Proyek", desc: "Editor kode sumber gratis dari Microsoft untuk menulis, mengedit, menjalankan, dan memperbaiki (debug) kode program.", projects: ["spp-tpi"] },
 ];
 
 /* ---------- KEAHLIAN (ACCORDION) ---------- */
@@ -267,10 +296,19 @@ const JOURNEY = [
       "Menangani live streaming menggunakan OBS/vMix.",
       "Mengoperasikan sound system pada acara pondok.",
     ],
+    /* Detail & bukti — tampil saat kartu diklik. Kosongkan proofs jika belum ada bukti. */
+    detail: "Tergabung dalam kepengurusan Multimedia Pondok Pesantren At-Tibyan periode 2022 sampai 2024. Bersama tim, saya menangani dokumentasi, desain, editing konten, live streaming, dan sound system di berbagai acara pondok — dan mendapat sertifikat atas dedikasi dan tanggung jawab selama menjalankan amanah di bidang multimedia.",
+    proofs: [
+      { src: IMG("cert-multimedia"), cap: "Sertifikat Anggota Pengurus Multimedia — Ponpes At-Tibyan 2022–2024" },
+      { src: IMG("journey-multimedia-1"), cap: "Tim multimedia di meja mixer & live streaming acara pondok" },
+      { src: IMG("journey-multimedia-2"), cap: "Bertugas di meja multimedia saat acara malam" },
+    ],
   },
   {
-    type: "Organisasi", org: "Ponpes Madrasah At-Tibyan", role: "Anggota OSIS — Divisi PDD", period: "2023 – 2024",
+    type: "Organisasi", org: "Ponpes Madrasah At-Tibyan", role: "Anggota OSIS SMA — Divisi PDD", period: "2023 – 2024",
     points: ["Mengelola dokumentasi kegiatan.", "Mendesain dan mengedit konten publikasi OSIS."],
+    detail: "Menjadi anggota OSIS SMA di Divisi PDD (Publikasi, Dekorasi & Dokumentasi) periode 2023–2024, menangani dokumentasi kegiatan serta desain dan editing konten publikasi OSIS.",
+    proofNote: "Sertifikat OSIS sudah pernah diterima, tetapi file-nya hilang. Selama di pondok dan sekolah, santri tidak memegang kamera maupun HP sama sekali, sehingga tidak ada foto dokumentasi dari kegiatan ini.",
   },
   {
     type: "Pendidikan", org: "UIN Malang", role: "Mahasiswa Teknik Informatika", period: "2024",
@@ -278,34 +316,98 @@ const JOURNEY = [
       "Mempelajari pengembangan perangkat lunak, UI/UX, dan aplikasi.",
       "Aktif di organisasi, kepanitiaan, dan tim developer aplikasi selama kuliah.",
     ],
+    detail: "Mahasiswa Program Studi Teknik Informatika, Fakultas Sains dan Teknologi, Universitas Islam Negeri Maulana Malik Ibrahim Malang, angkatan 2024. Selain kuliah, saya aktif di organisasi, kepanitiaan acara kampus, dan tim developer aplikasi.",
+    proofs: [
+      { src: IMG("cert-statik-2024"), cap: "Sertifikat Peserta Statik 2024 — Semarak Ta'aruf Teknik Informatika" },
+      { src: IMG("cert-pkpba"), cap: "Sertifikat PKPBA 2024/2025 — Pusat Pengembangan Bahasa UIN Malang (Cumlaude)" },
+      { src: IMG("journey-mahasiswa-1"), cap: "Kampus UIN Maulana Malik Ibrahim Malang" },
+      { src: IMG("journey-mahasiswa-2"), cap: "Bersama mahasiswa baru di acara kampus" },
+    ],
   },
   {
     type: "Tim Freelance", org: "Saat kuliah", role: "Anggota Developer Aplikasi", period: "2026",
     points: ["Mengelola desain UI/UX website dan aplikasi.", "Membantu implementasi front-end dari desain yang dibuat."],
+    detail: "Bergabung dalam tim freelance developer aplikasi saat kuliah. Proyek utama: SPP TPI — aplikasi pembayaran SPP & tata usaha untuk Taman Pendidikan Islam (TPI) Porong. Saya merancang UI/UX web dan mobile, membantu implementasi front-end, lalu ikut mempresentasikan aplikasinya secara langsung di sekolah.",
+    project: "spp-tpi", /* tombol "Buka proyek" di jendela detail */
+    proofs: [
+      { src: IMG("present-2"), cap: "Demo aplikasi SPP TPI di depan pihak sekolah" },
+      { src: IMG("present-5"), cap: "Presentasi aplikasi di TPI Porong" },
+      { src: IMG("present-4"), cap: "Sesi presentasi bersama guru & staf tata usaha" },
+      { src: IMG("app-design-board"), cap: "Papan desain UI — semua layar aplikasi" },
+      { src: IMG("app-dashboard"), cap: "Dashboard Tata Usaha (web)" },
+      { src: IMG("app-tpi-gate"), cap: "Yayasan Pesantren Umroniyah — TPI Porong" },
+    ],
   },
   {
     type: "Kepanitiaan", org: "UIN Malang", role: "Anggota Publikasi — Podcast Logika Muda", period: "2026",
     points: ["Mempublikasikan hasil podcast ke media sosial.", "Merancang logo dan banner teaser podcast."],
+    detail: "Tim Publikasi Podcast \"Logika Muda\" yang diselenggarakan DEMA Fakultas Sains dan Teknologi UIN Malang (3 Agustus 2026). Selain merancang logo dan banner teaser, saya ikut di balik layar saat rekaman — mengoperasikan software produksi, memantau kamera, lalu mengedit video behind the scenes untuk dipublikasikan.",
+    project: "logika-muda",
+    proofs: [
+      { src: IMG("podcast-bts-poster"), video: "assets/video/podcast-bts.mp4", cap: "Hasil editing — behind the scenes produksi podcast" },
+      { src: IMG("cert-podcast"), cap: "Sertifikat Tim Publikasi — Podcast \"Logika Muda\", DEMA FST UIN Malang" },
+      { src: IMG("logo-logika-muda"), cap: "Desain logo Podcast Logika Muda" },
+      { src: IMG("banner-logika-muda"), cap: "Desain banner teaser — coming soon" },
+      { src: IMG("podcast-1-poster"), video: "assets/video/podcast-1.mp4", cap: "Mengoperasikan software produksi saat rekaman" },
+      { src: IMG("podcast-2-poster"), video: "assets/video/podcast-2.mp4", cap: "Mengecek preview kamera sebelum take" },
+      { src: IMG("podcast-3-poster"), video: "assets/video/podcast-3.mp4", cap: "Suasana rekaman bersama narasumber" },
+      { src: IMG("podcast-4-poster"), video: "assets/video/podcast-4.mp4", cap: "Rekaman episode Pengembangan Diri di studio" },
+      { src: IMG("podcast-5-poster"), video: "assets/video/podcast-5.mp4", cap: "Memantau jalannya rekaman dari ruang kontrol" },
+      { src: IMG("podcast-6-poster"), video: "assets/video/podcast-6.mp4", cap: "Kru dan narasumber di studio podcast" },
+    ],
   },
   {
     type: "Kepanitiaan", org: "UIN Malang", role: "Anggota Statik 2026 — Divisi PDD", period: "2026",
     points: ["Mengelola dokumentasi dan desain acara.", "Membuat video animasi / video bumper dan editing konten."],
+    detail: "Panitia Statik 2026 (Semarak Ta'aruf Teknik Informatika) yang diselenggarakan HMPS Teknik Informatika \"Encoder\", di Divisi PDD — Medinfo. Saya mendokumentasikan acara dengan gimbal dan kamera, serta membuat video animasi logo reveal dan bumper yang ditayangkan saat acara.",
+    project: "motion",
+    proofs: [
+      { src: IMG("cert-statik-2026"), cap: "Sertifikat Panitia Statik 2026 — HMPS TI \"Encoder\", 12 September 2026" },
+      { src: IMG("statik-2026-reveal-poster"), video: "assets/video/statik-2026-reveal.mp4", cap: "Hasil editing — animasi logo reveal HIMATIF × STATIK 2026" },
+      { src: IMG("bumper-statik-2026-poster"), video: "assets/video/bumper-statik-2026.mp4", cap: "Hasil editing — Bumper Statik 2026" },
+      { src: IMG("journey-statik-3"), cap: "Bertugas dokumentasi dengan gimbal di Statik 2026" },
+      { src: IMG("journey-statik-1"), cap: "Tim Medinfo Statik 2026 bersama maskot HIMATIF" },
+      { src: IMG("journey-statik-2"), cap: "Foto bersama panitia Divisi PDD — Medinfo" },
+    ],
   },
   {
     type: "Organisasi", org: "CREATIVE", role: "Anggota Data Science Enthusiasts", period: "2026 – sekarang",
     points: ["Belajar dan berdiskusi seputar data science bersama anggota komunitas."],
+    detail: "Anggota divisi CREATIVE di komunitas Data Science Enthusiasts (DSE) UIN Maulana Malik Ibrahim Malang. Selain belajar data science bersama anggota lain, saya ikut merancang konten publikasi kegiatan komunitas — salah satunya seri feed Recap Day dan Pemateri untuk IT Incubation 2026 (Pengenalan Komunitas DSE).",
+    proofs: [
+      { src: IMG("journey-dse-design"), cap: "Desain feed IT Incubation 2026 — Recap Day 1–3 & Pemateri 1–3 (Figma)" },
+      { src: IMG("journey-dse-2"), cap: "Foto bersama peserta IT Incubation — Data Science Enthusiast 2026" },
+      { src: IMG("journey-dse-1"), cap: "Kumpul bersama anggota Data Science Enthusiasts" },
+    ],
   },
   {
     type: "Kepanitiaan", org: "UIN Malang", role: "Anggota ARTMOSFAIR 2026 — Divisi PDD", period: "2026",
     points: ["Mengelola dokumentasi dan desain publikasi acara."],
+    detail: "Panitia ARTMOSFAIR 2026 \"Ocean of Harmony\" yang diselenggarakan DEMA Fakultas Sains dan Teknologi UIN Malang (14 November 2026), di Divisi PDD. Saya bertugas mendokumentasikan jalannya acara dan membantu desain publikasi, dari persiapan hingga hari pelaksanaan.",
+    proofs: [
+      { src: IMG("cert-artmosfair"), cap: "Sertifikat Panitia ARTMOSFAIR \"Ocean of Harmony\" — DEMA FST UIN Malang, 14 November 2026" },
+      { src: IMG("journey-artmos-1"), cap: "Foto bersama seluruh panitia ARTMOSFAIR 2026" },
+      { src: IMG("journey-artmos-2"), cap: "Bertugas di meja kontrol saat acara berlangsung" },
+      { src: IMG("journey-artmos-3"), cap: "Di belakang panggung saat malam acara" },
+    ],
   },
   {
     type: "Organisasi", org: "CREATIVE", role: "Anggota Ethernet-0", period: "2026 – sekarang",
     points: ["Aktif mengikuti kegiatan dan program Ethernet-0 di CREATIVE."],
+    detail: "Anggota baru di komunitas Ethernet-0, divisi CREATIVE. Saat ini saya mulai mengikuti kegiatan dan pertemuan komunitas sambil mengenal anggota lainnya.",
+    proofs: [
+      { src: IMG("journey-ethernet-1"), cap: "Kumpul bersama anggota Ethernet-0", pos: "50% 78%" },
+    ],
+    proofNote: "Karena baru bergabung, belum ada proyek yang dikerjakan bersama komunitas ini. Bukti akan ditambahkan setelah ada kegiatan atau karya.",
   },
   {
     type: "Organisasi", org: "CREATIVE", role: "Ketua Divisi UINUX", period: "2026 – sekarang",
     points: ["Memimpin dan mengoordinasikan anggota divisi UINUX.", "Merencanakan kegiatan dan program kerja divisi."],
+    detail: "Direkrut untuk bergabung di UINUX — UI/UX Design Community UIN Maulana Malik Ibrahim Malang — dan dipercaya menjadi Ketua Divisi CREATIVE untuk kepengurusan 2026–2027. Salah satu karya pertama saya di sini adalah poster Open Recruitment Pengurus UINUX 2026–2027.",
+    proofs: [
+      { src: IMG("journey-uinux-oprec"), cap: "Desain poster Open Recruitment Pengurus UINUX 2026–2027", pos: "50% 20%" },
+    ],
+    proofNote: "Karena baru bergabung dan langsung menjabat sebagai ketua divisi, belum ada dokumen kegiatan lain. Bukti akan ditambahkan seiring berjalannya program kerja.",
   },
 ];
 
