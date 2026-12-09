@@ -262,12 +262,14 @@
      ========================================================= */
   /* Proyek dibagi per bidang (FIELDS di data.js): Multimedia & TI */
   const workFields = $("#workFields");
+  /* coverPlaylist: sampul memutar semua video proyek berurutan sampai selesai, lalu ulang */
+  const coverList = (p) => (p.coverPlaylist ? projVideos(p).map((v) => v.src) : []);
   const workCard = (p, i) => `
     <article class="work-card reveal${p.featured ? " work-card--featured" : ""}" data-cat="${p.category}" data-project="${p.id}" tabindex="0" role="button" aria-label="Buka detail ${esc(p.title)}">
       <div class="work-card__media fit" style="--img:url('${p.cover}')">
-        ${p.coverVideo
-          ? `<video class="work-card__video" src="${p.coverVideo}" poster="${p.cover}" muted loop playsinline preload="auto" aria-label="${esc(p.title)}"></video>`
-          : `<img src="${p.cover}" alt="${esc(p.title)}" loading="lazy" draggable="false">`}
+        ${p.coverVideo || p.coverPlaylist
+          ? `<video class="work-card__video" src="${coverList(p)[0] || p.coverVideo}" poster="${p.coverPoster || p.cover}" muted${p.coverPlaylist ? ` data-playlist="${esc(coverList(p).join("|"))}"` : " loop"} playsinline preload="metadata" aria-label="${esc(p.title)}"></video>`
+          : `<img src="${p.cover}" alt="${esc(p.title)}" loading="lazy" draggable="false"${p.coverSlides ? ` class="work-card__slide" data-slides="${esc(p.images.map((im) => im.src).join("|"))}"` : ""}>`}
         <span class="work-card__badge mono">${p.images.length + projVideos(p).length} media</span>
       </div>
       <div class="work-card__body">
@@ -304,8 +306,55 @@
   /* Video sampul kartu: putar otomatis (tanpa suara) saat kartu terlihat */
   $$(".work-card__video", workFields).forEach((v) => {
     v.muted = true;
+    if (v.dataset.playlist) {
+      const list = v.dataset.playlist.split("|");
+      let n = 0;
+      v.addEventListener("ended", () => {
+        n = (n + 1) % list.length;
+        v.classList.add("is-switching");
+        setTimeout(() => { v.src = list[n]; v.play().catch(() => {}); }, 250);
+      });
+      v.addEventListener("playing", () => v.classList.remove("is-switching"));
+    }
     if (reduceMotion) return;
     new IntersectionObserver(([en]) => { en.isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.2 }).observe(v);
+  });
+  /* coverSlides: sampul gambar berganti otomatis, jeda acak 4–8 detik, hanya saat kartu terlihat */
+  if (!reduceMotion) $$(".work-card__slide", workFields).forEach((img) => {
+    const list = img.dataset.slides.split("|");
+    const media = img.closest(".work-card__media");
+    let n = 0, timer = 0, visible = false;
+    const next = () => {
+      timer = setTimeout(() => {
+        n = (n + 1) % list.length;
+        /* Crossfade: lapisan baru (gambar + latar blur) muncul perlahan di atas yang lama */
+        const src = list[n];
+        const layer = document.createElement("div");
+        layer.className = "work-card__layer fit";
+        layer.style.setProperty("--img", `url('${src}')`);
+        const pic = new Image();
+        pic.alt = ""; pic.draggable = false;
+        layer.appendChild(pic);
+        pic.onload = () => {
+          media.insertBefore(layer, img.nextSibling);
+          requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add("is-in")));
+          setTimeout(() => {
+            media.style.setProperty("--img", `url('${src}')`);
+            img.src = src;
+            (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => {
+              layer.remove();
+              if (visible) next();
+            });
+          }, 1300);
+        };
+        pic.src = src;
+      }, 4000 + Math.random() * 4000);
+    };
+    new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      clearTimeout(timer);
+      if (visible) next();
+    }, { threshold: 0.2 }).observe(img);
   });
   workFields.addEventListener("click", (e) => {
     const b = e.target.closest("[data-filter]"); if (!b) return;
@@ -380,7 +429,7 @@
       <span class="tool-card__meta mono">${esc((TOOL_GROUPS.find((g) => g.id === t.group) || {}).label)} · ${esc(t.years)}</span>
       <h3>${esc(t.name)}</h3>
       <p>${esc(t.desc)}</p>
-      <div class="tool-card__foot"><span>${t.projects.length} proyek terkait</span><span>→</span></div>
+      <div class="tool-card__foot"><span>${t.projects.length ? `${t.projects.length} proyek terkait` : t.journey ? "Lihat pengalaman" : "Detail"}</span><span>→</span></div>
     </button>`).join("");
   /* Ringkas: 6 kartu di desktop, 3 di HP — sisanya lewat "Tampilkan semua" */
   const toolMore = $("#toolMore"), toolMobile = matchMedia("(max-width: 640px)");
@@ -407,17 +456,25 @@
   toolGrid.addEventListener("click", (e) => {
     const c = e.target.closest("[data-tool]"); if (!c) return;
     const t = TOOLS[+c.dataset.tool];
+    const ji = t.journey ? JOURNEY.findIndex((j) => j.role === t.journey) : -1;
+    const jr = JOURNEY[ji];
     $("#tmBody").innerHTML = `
       <div class="tm__head">${toolIcon(t)}<div><p class="mono eyebrow" style="margin:0 0 6px">${esc(t.level)} · ${esc(t.years)}</p><h3>${esc(t.name)}</h3></div></div>
       <p>${esc(t.desc)}</p>
-      <p class="mono eyebrow" style="margin:22px 0 0">Dipakai di proyek</p>
+      ${t.projects.length ? `<p class="mono eyebrow" style="margin:22px 0 0">Dipakai di proyek</p>
       <div class="tm__list">${t.projects.map(projectById).filter(Boolean).map((p) => `
         <button type="button" class="tm__item" data-open-project="${p.id}">
           <img src="${p.cover}" alt="" draggable="false"><div><strong>${esc(p.title)}</strong><span>${esc(catLabel(p.category))} · ${esc(p.year)}</span></div><span>↗</span>
-        </button>`).join("")}</div>`;
+        </button>`).join("")}</div>` : ""}
+      ${jr ? `<p class="mono eyebrow" style="margin:22px 0 0">Pengalaman terkait</p>
+      <div class="tm__list"><button type="button" class="tm__item" data-open-journey="${ji}">
+        <img src="${(jr.proofs && jr.proofs[0] && jr.proofs[0].src) || ""}" alt="" draggable="false"><div><strong>${esc(jr.role)}</strong><span>${esc(jr.type)} · ${esc(jr.period)}</span></div><span>↗</span>
+      </button></div>` : ""}`;
     openModal($("#toolModal"));
   });
   $("#toolModal").addEventListener("click", (e) => {
+    const j = e.target.closest("[data-open-journey]");
+    if (j) { closeModal($("#toolModal")); openJourney(+j.dataset.openJourney); return; }
     const b = e.target.closest("[data-open-project]"); if (!b) return;
     closeModal($("#toolModal")); openProject(b.dataset.openProject);
   });
@@ -428,6 +485,8 @@
   const acc = $("#accordion");
   acc.innerHTML = EXPERTISE.map((x, i) => {
     const p = projectById(x.project);
+    const ji = x.journey ? JOURNEY.findIndex((j) => j.role === x.journey) : -1, jr = JOURNEY[ji];
+    const jCover = jr && jr.proofs && jr.proofs[0] ? jr.proofs[0].src : "";
     return `<div class="acc reveal${i === 0 ? " is-open" : ""}">
       <button type="button" class="acc__head" aria-expanded="${i === 0}">
         <span class="acc__num mono">${pad(i + 1)}</span>
@@ -439,12 +498,15 @@
         <span></span>
         <div><p>${esc(x.desc)}</p><ul>${x.points.map((pt) => `<li>${esc(pt)}</li>`).join("")}</ul></div>
         ${p ? `<button type="button" class="acc__project" data-open-project="${p.id}"><img src="${p.cover}" alt="" loading="lazy" draggable="false"><span><span class="mono">Proyek terkait</span><strong>${esc(p.title)}</strong></span></button>` : ""}
+        ${!p && jr ? `<button type="button" class="acc__project" data-open-journey="${ji}"><img src="${jCover}" alt="" loading="lazy" draggable="false"><span><span class="mono">Pengalaman terkait</span><strong>${esc(jr.role)} · ${pad(jr.proofs.length)} video</strong></span></button>` : ""}
       </div></div></div>
     </div>`;
   }).join("");
   acc.addEventListener("click", (e) => {
     const proj = e.target.closest("[data-open-project]");
     if (proj) return openProject(proj.dataset.openProject);
+    const jb = e.target.closest("[data-open-journey]");
+    if (jb) return openJourney(+jb.dataset.openJourney);
     const head = e.target.closest(".acc__head"); if (!head) return;
     const item = head.parentElement, open = !item.classList.contains("is-open");
     item.classList.toggle("is-open", open); head.setAttribute("aria-expanded", open);
@@ -623,7 +685,7 @@
       ${jmProofs.length
         ? `<div class="jm__proofs">${jmProofs.map((p, k) => `
             <button type="button" class="jm__proof" data-proof="${k}" aria-label="Lihat bukti: ${esc(p.cap)}">
-              <span class="jm__thumb"><img src="${p.src}"${p.pos ? ` style="object-position:${esc(p.pos)}"` : ""} alt="${esc(p.cap)}" loading="lazy" draggable="false">${p.video ? `<span class="jm__play" aria-hidden="true">▶</span>` : ""}</span><span class="jm__cap">${esc(p.cap)}</span>
+              <span class="jm__thumb"><img src="${p.thumb || p.src}"${p.pos || p.fit ? ` style="${p.pos ? `object-position:${esc(p.pos)};` : ""}${p.fit ? `object-fit:${esc(p.fit)};padding:8px;` : ""}"` : ""} alt="${esc(p.cap)}" loading="lazy" draggable="false">${p.video ? `<span class="jm__play" aria-hidden="true">▶</span>` : ""}</span><span class="jm__cap">${esc(p.cap)}</span>
             </button>`).join("")}</div>${j.proofNote ? `<p class="jm__note">${esc(j.proofNote)}</p>` : ""}`
         : `<p class="jm__empty">${esc(j.proofNote || "Belum ada bukti yang dilampirkan untuk pengalaman ini.")}</p>`}
       ${j.project && projectById(j.project) ? `<button type="button" class="btn btn--ghost btn--sm jm__project" data-open-project="${esc(j.project)}">Buka proyek ${esc(projectById(j.project).title)} →</button>` : ""}`;

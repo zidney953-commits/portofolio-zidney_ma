@@ -24,6 +24,7 @@ const ICONS = {
   affinity:    { name: "Affinity",          img: "assets/icons/affinity.webp" },
   pinterest:   { name: "Pinterest",         img: "assets/icons/pinterest.webp" },
   vscode:      { name: "Visual Studio Code", img: "assets/icons/vscode.webp" },
+  drone:       { name: "Drone DJI Lito X1", img: "assets/icons/drone.webp" },
   obs:         { name: "OBS Studio",        img: "assets/icons/obs.webp" },
   vmix:        { name: "vMix",              img: "assets/icons/vmix.webp" },
   speaker:     { name: "Sound System",      img: "assets/icons/speaker.webp", mono: true },
@@ -37,4 +38,4 @@ const ICONS = {
 };
 
 /* Urutan logo yang berjalan di marquee bagian Tools */
-const MARQUEE_ICONS = ["alight", "capcut", "figma", "canva", "corel", "illustrator", "photoshop", "affinity", "pinterest", "obs", "vmix", "html", "vscode"];
+const MARQUEE_ICONS = ["alight", "capcut", "figma", "canva", "corel", "illustrator", "photoshop", "affinity", "pinterest", "obs", "vmix", "drone", "html", "vscode"];
