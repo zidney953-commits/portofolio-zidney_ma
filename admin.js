@@ -331,61 +331,97 @@
      ========================================================= */
   const restOf = (o, drop) => Object.fromEntries(Object.entries(o).filter(([k]) => !drop.includes(k)));
 
-  function buildModel() {
-    const groups = [];
-    groups.push({
-      title: "Halaman karya",
-      items: WORK_PAGES.map((p) => ({
-        kind: "page", key: p.id, label: `${p.title} ${p.em}`,
-        fields: [["title", "Judul", p.title], ["em", "Judul miring", p.em], ["desc", "Deskripsi", p.desc, true]],
-        media: p.items.map((it) => (it.video
-          ? { type: "video", src: it.src, poster: it.poster, cap: it.cap || "" }
-          : { type: "image", src: it.src, cap: it.cap || "" })),
-      })),
-    });
-    groups.push({
-      title: "Proyek",
-      items: PROJECTS.map((p) => ({
-        kind: "project", key: p.id, label: p.title,
-        fields: [["title", "Judul", p.title], ["summary", "Ringkasan", p.summary, true], ["description", "Deskripsi lengkap", p.description, true]],
-        media: [
-          ...(p.videos || []).map((v) => ({ type: "video", src: v.src, poster: v.poster, cap: v.cap || "", extra: restOf(v, ["src", "poster", "cap"]) })),
-          ...(p.images || []).map((im) => ({ type: "image", src: im.src, cap: im.cap || "", extra: restOf(im, ["src", "cap"]) })),
-        ],
-      })),
-    });
-    groups.push({
-      title: "Perjalanan",
-      items: JOURNEY.map((j) => ({
-        kind: "journey", key: SiteContent.journeyKey(j), label: j.role,
-        fields: [["role", "Peran", j.role], ["org", "Tempat / organisasi", j.org], ["period", "Periode", j.period], ["detail", "Cerita lengkap", j.detail, true]],
-        media: (j.proofs || []).map((pr) => (pr.video
-          ? { type: "video", src: pr.video, poster: pr.src, cap: pr.cap || "", extra: restOf(pr, ["src", "video", "cap"]) }
-          : { type: "image", src: pr.src, cap: pr.cap || "", extra: restOf(pr, ["src", "cap"]) })),
-      })),
-    });
-    groups.push({
-      title: "Lainnya",
-      items: [
-        {
-          kind: "proof", key: "proof", label: "Bukti kerja", imagesOnly: true, fields: [],
-          itemFields: [["group", "Grup", { anim: "Animator / Desainer", field: "Turun lapangan" }]],
-          media: PROOF.map((p) => ({ type: "image", src: p.src, cap: p.cap || "", group: p.group || "anim" })),
-        },
-        {
-          kind: "certs", key: "certs", label: "Sertifikat", imagesOnly: true, fields: [],
-          itemFields: [["role", "Peran"], ["org", "Penyelenggara"], ["date", "Tanggal"]],
-          media: CERTS.map((c) => ({ type: "image", src: c.src, cap: c.cap || "", role: c.role || "", org: c.org || "", date: c.date || "" })),
-        },
+  /* Jenis kolom: undefined = isian pendek, "long" = paragraf,
+     "lines" = daftar (satu per baris), "comma" = daftar dipisah koma, objek = pilihan */
+  const CAT_OPTS = () => Object.fromEntries(CATEGORIES.filter((c) => c.id !== "all").map((c) => [c.id, c.label]));
+  const newKey = (p) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+
+  function pageEntry(p, isNew) {
+    return {
+      kind: "page", key: p.id, label: `${p.title} ${p.em}`, isNew, removable: true,
+      fields: [["title", "Judul", p.title], ["em", "Judul miring", p.em], ["desc", "Deskripsi", p.desc, "long"]],
+      media: p.items.map((it) => (it.video
+        ? { type: "video", src: it.src, poster: it.poster, cap: it.cap || "" }
+        : { type: "image", src: it.src, cap: it.cap || "" })),
+    };
+  }
+  function projectEntry(p, isNew) {
+    return {
+      kind: "project", key: p.id, label: p.title, isNew, removable: true,
+      fields: [
+        ["title", "Judul", p.title],
+        ["category", "Kategori (UI/UX & Aplikasi = tampil di TI & developer)", p.category, CAT_OPTS()],
+        ["year", "Tahun", p.year || ""],
+        ["summary", "Ringkasan (tampil di kartu)", p.summary, "long"],
+        ["description", "Deskripsi lengkap", p.description, "long"],
+        ["roles", "Peran saya (satu per baris)", (p.roles || []).join("\n"), "lines"],
+        ["tags", "Tag (pisahkan dengan koma)", (p.tags || []).join(", "), "comma"],
       ],
-    });
-    return groups;
+      media: [
+        ...(p.videos || []).map((v) => ({ type: "video", src: v.src, poster: v.poster, cap: v.cap || "", extra: restOf(v, ["src", "poster", "cap"]) })),
+        ...(p.images || []).map((im) => ({ type: "image", src: im.src, cap: im.cap || "", extra: restOf(im, ["src", "cap"]) })),
+      ],
+    };
+  }
+  function journeyEntry(j, isNew) {
+    return {
+      kind: "journey", key: SiteContent.journeyKey(j), label: j.role, isNew, removable: true,
+      fields: [
+        ["role", "Peran", j.role], ["type", "Jenis (mis. Pendidikan, Organisasi)", j.type || ""],
+        ["org", "Tempat / organisasi", j.org], ["period", "Periode", j.period],
+        ["points", "Poin singkat di kartu (satu per baris)", (j.points || []).join("\n"), "lines"],
+        ["detail", "Cerita lengkap", j.detail || "", "long"],
+      ],
+      media: (j.proofs || []).map((pr) => (pr.video
+        ? { type: "video", src: pr.video, poster: pr.src, cap: pr.cap || "", extra: restOf(pr, ["src", "video", "cap"]) }
+        : { type: "image", src: pr.src, cap: pr.cap || "", extra: restOf(pr, ["src", "cap"]) })),
+    };
+  }
+  /* Kerangka kosong untuk kategori/item baru */
+  const BLANK = {
+    page: () => pageEntry({ id: newKey("k"), title: "Kategori", em: "baru", desc: "", items: [] }, true),
+    project: () => projectEntry({ id: newKey("p"), title: "Proyek baru", category: "app", year: String(new Date().getFullYear()), summary: "", description: "", roles: [], tags: [] }, true),
+    journey: () => journeyEntry({ id: newKey("j"), role: "Pengalaman baru", type: "Organisasi", org: "", period: String(new Date().getFullYear()), points: [], detail: "" }, true),
+  };
+
+  function buildModel() {
+    return [
+      { title: "Halaman karya", add: "page", addLabel: "kategori", items: WORK_PAGES.map((p) => pageEntry(p)) },
+      { title: "Proyek", add: "project", addLabel: "proyek", items: PROJECTS.map((p) => projectEntry(p)) },
+      { title: "Perjalanan", add: "journey", addLabel: "pengalaman", items: JOURNEY.map((j) => journeyEntry(j)) },
+      {
+        title: "Lainnya",
+        items: [
+          {
+            kind: "proof", key: "proof", label: "Bukti kerja", imagesOnly: true, fields: [],
+            groups: PROOF_GROUPS.filter((g) => g.id !== "all").map((g) => ({ ...g })),
+            itemFields: [["group", "Grup", "groups"]],
+            media: PROOF.map((p) => ({ type: "image", src: p.src, cap: p.cap || "", group: p.group || "anim" })),
+          },
+          {
+            kind: "certs", key: "certs", label: "Sertifikat", imagesOnly: true, fields: [],
+            itemFields: [["role", "Peran"], ["org", "Penyelenggara"], ["date", "Tanggal"]],
+            media: CERTS.map((c) => ({ type: "image", src: c.src, cap: c.cap || "", role: c.role || "", org: c.org || "", date: c.date || "" })),
+          },
+        ],
+      },
+    ];
   }
 
+  /* Nilai kolom → data (daftar dipecah per baris / koma) */
+  const fieldValue = ([, , v, type]) =>
+    type === "lines" ? String(v).split("\n").map((s) => s.trim()).filter(Boolean)
+      : type === "comma" ? String(v).split(",").map((s) => s.trim()).filter(Boolean)
+        : v;
+
   function toOverrides(groups) {
-    const o = { v: 1, updatedAt: new Date().toISOString(), pages: {}, projects: {}, journey: {} };
+    const o = { v: 2, updatedAt: new Date().toISOString(), pages: {}, projects: {}, journey: {} };
+    const [gPages, gProjects, gJourney] = groups;
+    o.pageOrder = gPages.items.map((e) => e.key);
+    o.projectOrder = gProjects.items.map((e) => e.key);
+    o.journeyOrder = gJourney.items.map((e) => e.key);
     groups.flatMap((g) => g.items).forEach((e) => {
-      const f = Object.fromEntries(e.fields.map(([k, , v]) => [k, v]));
+      const f = Object.fromEntries(e.fields.map((fd) => [fd[0], fieldValue(fd)]));
       if (e.kind === "page") {
         o.pages[e.key] = { ...f, items: e.media.map((m) => (m.type === "video" ? { src: m.src, poster: m.poster, cap: m.cap, video: true } : { src: m.src, cap: m.cap })) };
       } else if (e.kind === "project") {
@@ -400,7 +436,9 @@
           proofs: e.media.map((m) => (m.type === "video" ? { ...(m.extra || {}), src: m.poster, video: m.src, cap: m.cap } : { ...(m.extra || {}), src: m.src, cap: m.cap })),
         };
       } else if (e.kind === "proof") {
-        o.proof = e.media.map((m) => ({ src: m.src, cap: m.cap, group: m.group || "anim" }));
+        o.proofGroups = e.groups.map((g) => ({ id: g.id, label: g.label.trim() || "Grup" }));
+        const first = (o.proofGroups[0] || {}).id || "anim";
+        o.proof = e.media.map((m) => ({ src: m.src, cap: m.cap, group: e.groups.some((g) => g.id === m.group) ? m.group : first }));
       } else if (e.kind === "certs") {
         o.certs = e.media.map((m) => ({ src: m.src, cap: m.cap, role: m.role || "", org: m.org || "", date: m.date || "" }));
       }
@@ -524,6 +562,23 @@
         $(".adm__editor", panel).scrollTop = 0;
         return;
       }
+      if (t.dataset.add) return addEntry(+t.dataset.add);
+      if (t.dataset.act === "remove-entry") return removeEntry();
+      if (t.dataset.act === "entry-up" || t.dataset.act === "entry-down") return moveEntry(t.dataset.act === "entry-up" ? -1 : 1);
+      if (t.dataset.act === "grp-add") {
+        const name = (prompt("Nama grup baru (mis. Fotografer):") || "").trim();
+        if (!name) return;
+        cur.groups.push({ id: newKey("g"), label: name }); markDirty(); renderEditor(); return;
+      }
+      if (t.dataset.act === "grp-del") {
+        const g = cur.groups[+t.dataset.g]; if (!g) return;
+        const used = cur.media.filter((m) => m.group === g.id).length;
+        if (cur.groups.length < 2) { toast("Minimal harus ada satu grup."); return; }
+        const to = cur.groups.find((x) => x !== g);
+        if (!confirm(used ? `Hapus grup "${g.label}"? ${used} foto di grup ini dipindah ke "${to.label}".` : `Hapus grup "${g.label}"?`)) return;
+        cur.media.forEach((m) => { if (m.group === g.id) m.group = to.id; });
+        cur.groups.splice(+t.dataset.g, 1); markDirty(); renderEditor(); return;
+      }
       const card = t.closest("[data-m]");
       const i = card ? +card.dataset.m : -1;
       if (t.dataset.act === "del" && i >= 0) {
@@ -542,8 +597,14 @@
       const el = e.target;
       if (el.dataset.field) {
         const f = cur.fields.find(([k]) => k === el.dataset.field); if (f) f[2] = el.value;
-        if (el.dataset.field === "title" || el.dataset.field === "role") { cur.label = cur.kind === "page" ? `${cur.fields[0][2]} ${cur.fields[1][2]}` : el.value; renderNav(); }
+        if (["title", "em", "role"].includes(el.dataset.field)) {
+          const v = (k) => (cur.fields.find(([x]) => x === k) || [])[2] || "";
+          cur.label = cur.kind === "page" ? `${v("title")} ${v("em")}`.trim() : el.value;
+          $(".adm__title", panel).textContent = cur.label; renderNav();
+        }
         markDirty();
+      } else if (el.dataset.grp) {
+        const g = cur.groups[+el.dataset.grp]; if (g) { g.label = el.value; markDirty(); }
       } else if (el.dataset.mf) {
         const m = cur.media[+el.closest("[data-m]").dataset.m]; if (m) { m[el.dataset.mf] = el.value; markDirty(); }
       }
@@ -557,7 +618,7 @@
 
   function renderNav() {
     $(".adm__nav", panel).innerHTML = model.map((g, gi) => `
-      <p class="mono adm__group">${esc(g.title)}</p>
+      <p class="mono adm__group"><span>${esc(g.title)}</span>${g.add ? `<button type="button" data-add="${gi}" title="Tambah ${esc(g.addLabel)} baru">＋ Tambah</button>` : ""}</p>
       ${g.items.map((e, ii) => `<button type="button" data-nav="${gi}:${ii}" class="${e === cur ? "is-active" : ""}"><span>${esc(e.label)}</span><small class="mono">${e.media.length}</small></button>`).join("")}`).join("");
   }
 
@@ -567,7 +628,7 @@
   }
 
   function mediaCard(m, i, n) {
-    const extra = (cur.itemFields || []).map(([k, label, opts]) => opts
+    const extra = (cur.itemFields || []).map(([k, label, o]) => [k, label, o === "groups" ? Object.fromEntries(cur.groups.map((g) => [g.id, g.label])) : o]).map(([k, label, opts]) => opts
       ? `<label class="adm__mini">${esc(label)}<select data-mf="${k}">${Object.entries(opts).map(([v, t]) => `<option value="${esc(v)}"${m[k] === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
       : `<label class="adm__mini">${esc(label)}<input data-mf="${k}" value="${esc(m[k])}"></label>`).join("");
     return `<div class="adm__card" data-m="${i}">
@@ -589,12 +650,30 @@
 
   function renderEditor() {
     const e = cur;
+    const grp = model.find((g) => g.items.includes(e));
+    const idx = grp.items.indexOf(e);
     const accept = e.imagesOnly ? "image/*" : "image/*,video/*";
     $(".adm__editor", panel).innerHTML = `
-      <h3 class="adm__title">${esc(e.label)}</h3>
-      ${e.fields.map(([k, label, v, long]) => `<label class="adm__field">${esc(label)}${long
-        ? `<textarea data-field="${k}" rows="${k === "description" || k === "detail" ? 5 : 3}">${esc(v)}</textarea>`
-        : `<input data-field="${k}" value="${esc(v)}">`}</label>`).join("")}
+      <div class="adm__ehead">
+        <h3 class="adm__title">${esc(e.label)}</h3>
+        ${e.removable ? `<div class="adm__etools">
+          <button type="button" data-act="entry-up" ${idx === 0 ? "disabled" : ""} title="Geser ke atas">↑</button>
+          <button type="button" data-act="entry-down" ${idx === grp.items.length - 1 ? "disabled" : ""} title="Geser ke bawah">↓</button>
+          <button type="button" data-act="remove-entry" class="adm__del">Hapus ${esc(grp.addLabel)} ini</button>
+        </div>` : ""}
+      </div>
+      ${e.isNew ? `<p class="adm__note">Baru — belum tampil di website sampai kamu klik <strong>Simpan</strong>.</p>` : ""}
+      ${e.fields.map(([k, label, v, type]) => `<label class="adm__field">${esc(label)}${
+        type && typeof type === "object"
+          ? `<select data-field="${k}">${Object.entries(type).map(([ov, ot]) => `<option value="${esc(ov)}"${ov === v ? " selected" : ""}>${esc(ot)}</option>`).join("")}</select>`
+          : type === "long" || type === "lines"
+            ? `<textarea data-field="${k}" rows="${k === "description" || k === "detail" ? 5 : 3}">${esc(v)}</textarea>`
+            : `<input data-field="${k}" value="${esc(v)}">`}</label>`).join("")}
+      ${e.groups ? `<div class="adm__groups">
+        <p class="mono">Grup bukti kerja · ${e.groups.length}</p>
+        ${e.groups.map((g, gi) => `<span class="adm__grp"><input data-grp="${gi}" value="${esc(g.label)}" aria-label="Nama grup"><button type="button" data-act="grp-del" data-g="${gi}" aria-label="Hapus grup ${esc(g.label)}">✕</button></span>`).join("")}
+        <button type="button" class="btn btn--ghost btn--sm" data-act="grp-add">＋ Grup baru</button>
+      </div>` : ""}
       <div class="adm__media-head">
         <p class="mono">Media · ${e.media.length}</p>
         <div class="adm__add">
@@ -620,7 +699,7 @@
       try {
         const r = await upload(file, (p) => { const b = $("b", prog); if (b) b.style.width = `${Math.round(p * 100)}%`; });
         const item = itemFromUpload(r, file);
-        if (target.kind === "proof") item.group = "anim";
+        if (target.kind === "proof") item.group = (target.groups[0] || {}).id || "anim";
         if (target.kind === "certs") Object.assign(item, { role: "", org: "", date: "" });
         target.media.push(item);
         markDirty();
@@ -636,6 +715,33 @@
     }
   }
 
+  /* ---------- Tambah / hapus / geser kategori ---------- */
+  function addEntry(gi) {
+    const g = model[gi]; if (!g || !BLANK[g.add]) return;
+    const e = BLANK[g.add]();
+    g.items.push(e); cur = e;
+    markDirty(); renderNav(); renderEditor();
+    $(".adm__editor", panel).scrollTop = 0;
+    const first = $("[data-field]", panel); if (first) { first.focus(); first.select && first.select(); }
+    const nav = $(".adm__nav .is-active", panel); if (nav) nav.scrollIntoView({ block: "nearest" });
+  }
+  function removeEntry() {
+    const g = model.find((x) => x.items.includes(cur)); if (!g) return;
+    const n = cur.media.length;
+    if (!confirm(`Hapus "${cur.label}"${n ? ` beserta ${n} media di dalamnya` : ""} dari portofolio?`)) return;
+    const i = g.items.indexOf(cur);
+    g.items.splice(i, 1);
+    cur = g.items[Math.min(i, g.items.length - 1)] || model.flatMap((x) => x.items)[0];
+    markDirty(); renderNav(); renderEditor();
+  }
+  function moveEntry(d) {
+    const g = model.find((x) => x.items.includes(cur)); if (!g) return;
+    const i = g.items.indexOf(cur), j = i + d;
+    if (j < 0 || j >= g.items.length) return;
+    [g.items[i], g.items[j]] = [g.items[j], g.items[i]];
+    markDirty(); renderNav(); renderEditor();
+  }
+
   function addFromLink() {
     const url = (prompt("Tempel link langsung ke file foto (.jpg/.png/.webp) atau video (.mp4):") || "").trim();
     if (!url) return;
@@ -648,7 +754,7 @@
       poster = m ? `${m[1]}so_1/${m[2]}.jpg` : (prompt("Link gambar sampul (poster) untuk video ini:") || "").trim();
     }
     const item = isVideo ? { type: "video", src: url, poster, cap: "" } : { type: "image", src: url, cap: "" };
-    if (cur.kind === "proof") item.group = "anim";
+    if (cur.kind === "proof") item.group = (cur.groups[0] || {}).id || "anim";
     if (cur.kind === "certs") Object.assign(item, { role: "", org: "", date: "" });
     cur.media.push(item); markDirty(); renderEditor(); renderNav();
   }

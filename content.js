@@ -13,12 +13,27 @@ const SiteContent = (() => {
   const docUrl = () =>
     `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(fb.projectId)}/databases/(default)/documents/site/content`;
 
-  /* Kunci pengenal pengalaman (JOURNEY tidak punya id) */
+  /* Kunci pengenal pengalaman (JOURNEY bawaan tidak punya id) */
   const journeyKey = (j) => j.id || `${j.role}|${j.period}`;
   const pick = (src, keys) => Object.fromEntries(keys.filter((k) => src[k] !== undefined).map((k) => [k, src[k]]));
+  const arr = (v) => (Array.isArray(v) ? v : []);
+
+  /* Susun ulang daftar sesuai urutan dari panel edit. Kunci yang tidak ada
+     di data bawaan = kategori/item baru yang dibuat lewat panel (make). */
+  function reorder(list, order, keyOf, make) {
+    if (!Array.isArray(order)) return;
+    const byKey = new Map(list.map((x) => [keyOf(x), x]));
+    const out = order.map((k) => byKey.get(k) || make(k)).filter(Boolean);
+    list.splice(0, list.length, ...out);
+  }
+  /* Sampul proyek baru: foto pertama, atau poster video pertama */
+  const firstCover = (p) => (arr(p.images)[0] || {}).src || (arr(p.videos)[0] || {}).poster || "";
 
   function apply(o) {
+    /* id tetap untuk tiap pengalaman, supaya kuncinya tidak berubah walau peran/periode diedit */
+    JOURNEY.forEach((j) => { j.id = journeyKey(j); });
     if (!o || typeof o !== "object") return;
+
     const pages = o.pages || {};
     WORK_PAGES.forEach((p) => {
       const x = pages[p.id]; if (!x) return;
@@ -29,16 +44,47 @@ const SiteContent = (() => {
         if (v) { p.coverVideo = v.src; p.coverPoster = v.poster; } else { delete p.coverVideo; delete p.coverPoster; }
       }
     });
+    reorder(WORK_PAGES, o.pageOrder, (p) => p.id, (id) => {
+      const x = pages[id]; if (!x) return null;
+      const p = { id, title: x.title || "Kategori", em: x.em || "baru", desc: x.desc || "", items: arr(x.items) };
+      const v = p.items.find((it) => it.video);
+      if (v) { p.coverVideo = v.src; p.coverPoster = v.poster; }
+      return p;
+    });
+
     const projects = o.projects || {};
     PROJECTS.forEach((p) => {
       const x = projects[p.id]; if (!x) return;
-      Object.assign(p, pick(x, ["title", "summary", "description", "images", "videos"]));
+      Object.assign(p, pick(x, ["title", "summary", "description", "images", "videos", "year", "category", "tags", "roles"]));
     });
+    reorder(PROJECTS, o.projectOrder, (p) => p.id, (id) => {
+      const x = projects[id]; if (!x) return null;
+      const p = {
+        id, title: x.title || "Proyek baru", category: x.category || "app", year: x.year || "",
+        summary: x.summary || "", description: x.description || "",
+        roles: arr(x.roles), tags: arr(x.tags), facts: {}, links: [],
+        images: arr(x.images), videos: arr(x.videos),
+      };
+      p.cover = firstCover(p);
+      return p;
+    });
+
     const journey = o.journey || {};
     JOURNEY.forEach((j) => {
-      const x = journey[journeyKey(j)]; if (!x) return;
-      Object.assign(j, pick(x, ["role", "org", "period", "detail", "proofs"]));
+      const x = journey[j.id]; if (!x) return;
+      Object.assign(j, pick(x, ["role", "org", "period", "detail", "proofs", "type", "points"]));
     });
+    reorder(JOURNEY, o.journeyOrder, (j) => j.id, (id) => {
+      const x = journey[id]; if (!x) return null;
+      return {
+        id, type: x.type || "Pengalaman", org: x.org || "", role: x.role || "Pengalaman baru", period: x.period || "",
+        points: arr(x.points), detail: x.detail || "", proofs: arr(x.proofs),
+      };
+    });
+
+    if (Array.isArray(o.proofGroups) && o.proofGroups.length) {
+      PROOF_GROUPS.splice(0, PROOF_GROUPS.length, { id: "all", label: "Semua" }, ...o.proofGroups);
+    }
     if (Array.isArray(o.proof)) PROOF.splice(0, PROOF.length, ...o.proof);
     if (Array.isArray(o.certs)) CERTS.splice(0, CERTS.length, ...o.certs);
   }

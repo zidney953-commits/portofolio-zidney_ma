@@ -269,6 +269,7 @@ SiteContent.ready(() => {
       <div class="work-card__media fit" style="--img:url('${p.cover}')">
         ${p.coverVideo || p.coverPlaylist
           ? `<video class="work-card__video" src="${coverList(p)[0] || p.coverVideo}" poster="${p.coverPoster || p.cover}" muted${p.coverPlaylist ? ` data-playlist="${esc(coverList(p).join("|"))}"` : " loop"} playsinline preload="metadata" aria-label="${esc(p.title)}"></video>`
+          : !p.cover ? `<span class="work-card__empty mono">Belum ada media</span>`
           : `<img src="${p.cover}" alt="${esc(p.title)}" loading="lazy" draggable="false"${p.coverSlides ? ` class="work-card__slide" data-slides="${esc([...new Set([p.cover, ...p.images.filter((im) => !im.noSlide).map((im) => im.src)])].join("|"))}"` : ""}>`}
         <span class="work-card__badge mono">${p.images.length + projVideos(p).length} media</span>
       </div>
@@ -285,13 +286,14 @@ SiteContent.ready(() => {
   const catCard = (c, i) => {
     const imgs = c.items.filter((it) => !it.video).map((it) => it.src);
     const nVid = c.items.filter((it) => it.video).length;
-    const cover = c.coverPoster || imgs[0] || (c.items[0] && c.items[0].poster);
-    const meta = [nVid && `${nVid} video`, c.items.length - nVid && `${c.items.length - nVid} foto`].filter(Boolean).join(" · ");
+    const cover = c.coverPoster || imgs[0] || (c.items[0] && c.items[0].poster) || "";
+    const meta = [nVid && `${nVid} video`, c.items.length - nVid && `${c.items.length - nVid} foto`].filter(Boolean).join(" · ") || "Belum ada media";
     return `
     <a class="work-card reveal${CAT_WIDE.has(i) ? " work-card--featured" : ""}" href="karya.html?k=${c.id}" aria-label="Buka halaman ${esc(c.title)} ${esc(c.em)}">
       <div class="work-card__media fit" style="--img:url('${cover}')">
         ${c.coverVideo
           ? `<video class="work-card__video" src="${c.coverVideo}" poster="${c.coverPoster || cover}" muted loop playsinline preload="metadata" aria-label="${esc(c.title)} ${esc(c.em)}"></video>`
+          : !cover ? `<span class="work-card__empty mono">Belum ada media</span>`
           : `<img src="${cover}" alt="${esc(c.title)} ${esc(c.em)}" loading="lazy" draggable="false"${imgs.length > 1 ? ` class="work-card__slide" data-slides="${esc(imgs.join("|"))}"` : ""}>`}
         <span class="work-card__badge mono">${c.items.length} media</span>
       </div>
@@ -871,7 +873,7 @@ SiteContent.ready(() => {
   proofGrid.innerHTML = PROOF.map((p, i) => `
     <button type="button" class="proof-item" data-proof="${i}" data-group="${p.group}">
       <figure style="margin:0"><img src="${p.src}" alt="${esc(p.cap)}" loading="lazy" draggable="false">
-      <figcaption><span>${esc(p.cap)}</span><span class="mono">${p.group === "anim" ? "Animator" : "Lapangan"}</span></figcaption></figure>
+      <figcaption><span>${esc(p.cap)}</span><span class="mono">${esc((PROOF_GROUPS.find((g) => g.id === p.group) || {}).label || "")}</span></figcaption></figure>
     </button>`).join("");
   const visibleProof = () => PROOF.map((p, i) => ({ ...p, i })).filter((p) => proofFilter === "all" || p.group === proofFilter);
   function renderProof() {
