@@ -70,6 +70,8 @@
     "auth/user-disabled": "Akun ini sedang dinonaktifkan.",
     "auth/weak-password": "Password baru minimal 6 karakter.",
     "auth/requires-recent-login": "Demi keamanan, keluar lalu login lagi sebelum ganti sandi.",
+    "auth/expired-action-code": "Link ini sudah kedaluwarsa. Minta link baru lewat \"Lupa password?\".",
+    "auth/invalid-action-code": "Link ini sudah dipakai atau tidak valid. Minta link baru lewat \"Lupa password?\".",
   };
   const authMsg = (e) => AUTH_MSG[e && e.code] || `Terjadi kesalahan (${(e && (e.code || e.message)) || "?"}).`;
 
@@ -154,7 +156,7 @@
     try {
       const { auth, mod } = await loadFirebase();
       await mod.sendPasswordResetEmail(auth, ADMIN, { url: location.origin + location.pathname });
-      loginMsg(`Link untuk buat password baru sudah dikirim ke ${ADMIN}. Buka Gmail (cek juga folder Spam), klik link-nya, lalu buat password baru.`);
+      loginMsg(`Email sudah dikirim ke ${ADMIN}. Buka Gmail (cek juga folder Spam), klik tombol "Buat password baru", nanti website ini terbuka dan kamu bisa langsung ganti password di sini.`);
     } catch (e) {
       loginMsg(authMsg(e), true);
     } finally { setTimeout(() => { b.disabled = false; }, 30000); }
@@ -213,7 +215,110 @@
     setTimeout(() => $("form", passBox).old.focus(), 50);
   }
 
+  /* ---------- Link dari email (reset password / verifikasi email) ----------
+     Firebase → Authentication → Templates → "Customize action URL" diarahkan
+     ke website ini, jadi link di email membuka halaman ini dengan
+     ?mode=resetPassword&oobCode=…  */
+  let resetBox = null;
+  function openResetPassword(code) {
+    resetBox = document.createElement("div");
+    resetBox.className = "adm adm--login adm--top";
+    resetBox.setAttribute("role", "dialog");
+    resetBox.setAttribute("aria-modal", "true");
+    resetBox.setAttribute("aria-labelledby", "admResetTitle");
+    resetBox.innerHTML = `
+      <div class="adm__backdrop" data-reset-close></div>
+      <form class="adm__login" novalidate>
+        <button type="button" class="adm__x" data-reset-close aria-label="Tutup">✕</button>
+        <p class="mono adm__eyebrow">Lupa password</p>
+        <h3 id="admResetTitle" class="adm__title">Buat <em>password baru</em></h3>
+        <p class="adm__for">Memeriksa link…</p>
+        <div class="adm__fields" hidden>
+          <label class="adm__field">Password baru
+            <span class="adm__pass"><input name="next" type="password" autocomplete="new-password" minlength="6" required><button type="button" data-reset-eye aria-label="Tampilkan password">Lihat</button></span>
+          </label>
+          <label class="adm__field">Ulangi password baru<input name="again" type="password" autocomplete="new-password" required></label>
+        </div>
+        <p class="adm__msg" role="alert" hidden></p>
+        <button type="submit" class="btn btn--solid adm__submit" hidden>Simpan password baru</button>
+        <button type="button" class="adm__forgot" data-reset-login hidden>Kembali ke login</button>
+      </form>`;
+    document.body.appendChild(resetBox);
+    document.body.classList.add("adm-open");
+    const form = $("form", resetBox);
+    const info = $(".adm__for", form);
+    const fields = $(".adm__fields", form);
+    const sub = $(".adm__submit", form);
+    const back = $("[data-reset-login]", form);
+    const msg = (t, err) => { const m = $(".adm__msg", form); m.hidden = !t; m.textContent = t || ""; m.classList.toggle("is-error", !!err); };
+    const close = () => { resetBox.remove(); resetBox = null; document.body.classList.remove("adm-open"); };
+    const fail = (e) => { info.hidden = true; fields.hidden = true; sub.hidden = true; back.hidden = false; msg(authMsg(e), true); };
+    let email = "";
+
+    resetBox.addEventListener("click", (e) => {
+      if (e.target.closest("[data-reset-close]")) close();
+      else if (e.target.closest("[data-reset-login]")) { close(); openLogin(); }
+      else if (e.target.closest("[data-reset-eye]")) {
+        const show = form.next.type === "password";
+        form.next.type = form.again.type = show ? "text" : "password";
+        e.target.textContent = show ? "Tutup" : "Lihat";
+      }
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && resetBox) { e.stopPropagation(); close(); } }, true);
+
+    loadFirebase()
+      .then(({ auth, mod }) => mod.verifyPasswordResetCode(auth, code))
+      .then((em) => {
+        email = String(em || "").toLowerCase();
+        info.innerHTML = `Untuk akun <strong>${esc(email)}</strong>`;
+        fields.hidden = false; sub.hidden = false;
+        setTimeout(() => form.next.focus(), 50);
+      })
+      .catch(fail);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (form.next.value.length < 6) return msg("Password baru minimal 6 karakter.", true);
+      if (form.next.value !== form.again.value) return msg("Ulangan password baru tidak sama.", true);
+      sub.disabled = true; sub.textContent = "Menyimpan…";
+      try {
+        const { auth, mod } = await loadFirebase();
+        await mod.confirmPasswordReset(auth, code, form.next.value);
+        /* langsung masuk dengan password baru */
+        if (email === ADMIN) {
+          const res = await mod.signInWithEmailAndPassword(auth, email, form.next.value).catch(() => null);
+          close();
+          if (res) { setUser(res.user); toast("Password baru tersimpan, kamu sudah masuk ✓", 3500); openPanel(); return; }
+        } else close();
+        toast("Password baru tersimpan ✓ Silakan login.", 3500);
+        openLogin();
+      } catch (err) {
+        if (/action-code/.test(err && err.code)) fail(err); else msg(authMsg(err), true);
+      } finally { sub.disabled = false; sub.textContent = "Simpan password baru"; }
+    });
+  }
+
+  async function handleEmailLink() {
+    const q = new URLSearchParams(location.search);
+    const mode = q.get("mode"), code = q.get("oobCode");
+    if (!mode || !code || !SiteContent.enabled) return;
+    /* hapus kode dari address bar supaya tidak ikut tersimpan / terbagi */
+    ["mode", "oobCode", "apiKey", "lang", "continueUrl", "tenantId"].forEach((k) => q.delete(k));
+    history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "") + location.hash);
+
+    if (mode === "resetPassword") { openResetPassword(code); return; }
+    try {
+      const { auth, mod } = await loadFirebase();
+      await mod.applyActionCode(auth, code);
+      if (auth.currentUser) await auth.currentUser.reload().catch(() => {});
+      toast(mode === "verifyEmail" ? "Email terverifikasi ✓ Sekarang tombol Simpan di panel sudah bisa dipakai." : "Selesai ✓", 5000);
+    } catch (e) {
+      toast(authMsg(e), 5000);
+    }
+  }
+
   btn.addEventListener("click", () => (user ? openPanel() : openLogin()));
+  handleEmailLink();
   /* Pulihkan sesi kalau sebelumnya sudah login */
   try { if (localStorage.getItem(FLAG) === "1" && SiteContent.enabled) loadFirebase().catch(() => {}); } catch (_) {}
 
