@@ -7,7 +7,7 @@
   <meta name="description" content="Portofolio Mochammad Zidney Mas'ariellah — desainer grafis, motion animator, operator visual, dan developer aplikasi.">
   <meta name="theme-color" content="#0a0a0a">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; script-src 'self'; frame-src 'none'; connect-src 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://lh3.googleusercontent.com; media-src 'self' blob: https://res.cloudinary.com; script-src 'self' https://www.gstatic.com https://apis.google.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.cloudinary.com;">
 
   <meta property="og:title" content="Mochammad Zidney Mas'ariellah — Portofolio">
   <meta property="og:description" content="Desainer grafis, motion animator, operator visual & developer aplikasi.">
@@ -45,7 +45,6 @@
         <a href="#work" data-nav="work">Work</a>
         <a href="#tools" data-nav="tools">Tools</a>
         <a href="#expertise" data-nav="expertise">Expertise</a>
-        <a href="#highlights" data-nav="highlights">Highlights</a>
         <a href="#journey" data-nav="journey">Journey</a>
         <a href="#proof" data-nav="proof">Proof</a>
         <a href="#contact" data-nav="contact" class="nav__mobile-only">Contact</a>
@@ -70,11 +69,11 @@
             A <span class="hero__rotator" id="roleRotator"><em>Graphic Designer</em></span> based in Indonesia.
           </p>
           <p class="hero__desc reveal">
-            Mahasiswa Teknik Informatika yang merancang desain grafis, video animasi, live streaming, hingga UI/UX aplikasi — dengan kreativitas, ketelitian, dan kualitas hasil kerja.
+            Mahasiswa Teknik Informatika yang suka desain grafis, video animasi, live streaming, sampai bikin aplikasi.
           </p>
           <div class="hero__cta reveal">
             <a href="#work" class="btn btn--solid">Lihat Karya</a>
-            <a href="#tools" class="btn btn--ghost">Jelajahi Tools</a>
+            <a href="#tools" class="btn btn--ghost">Lihat Tools</a>
             <a href="#contact" class="btn btn--text">Hubungi saya…</a>
           </div>
           <div class="hero__links reveal">
@@ -94,7 +93,14 @@
           </div>
         </figure>
       </div>
-      <a href="#work" class="hero__scroll mono" aria-label="Gulir ke bawah">Scroll<span></span></a>
+      <a href="#about" class="hero__scroll mono" aria-label="Gulir ke bawah">Scroll<span></span></a>
+    </section>
+
+    <!-- ============ HOME · ANGKA ============ -->
+    <section class="section section--about" id="about" data-section="home">
+      <div class="container">
+        <div class="stats" id="stats"></div>
+      </div>
     </section>
 
     <!-- ============ WORK ============ -->
@@ -103,8 +109,8 @@
         <div class="section__head">
           <div>
             <p class="eyebrow mono reveal">01 · Proyek & karya pilihan</p>
-            <h2 class="title reveal">Karya <em>pilihan</em> &amp; studi kasus</h2>
-            <p class="lead reveal">Dua bidang yang saya tekuni: multimedia &amp; editing visual, serta TI &amp; pengembangan aplikasi. Klik kartu kategori untuk membuka halaman karyanya, atau kartu aplikasi untuk melihat detail proyeknya.</p>
+            <h2 class="title reveal">Karya <em>pilihan</em> saya</h2>
+            <p class="lead reveal">Ada dua bidang yang saya kerjakan: multimedia &amp; editing, serta TI &amp; aplikasi. Klik kategorinya untuk lihat karyanya, atau klik kartu aplikasi untuk lihat detailnya.</p>
           </div>
         </div>
         <div class="work-fields" id="workFields"></div>
@@ -117,10 +123,10 @@
       <div class="container">
         <div class="section__head">
           <div>
-            <p class="eyebrow mono reveal">02 · Tools &amp; keterampilan</p>
-            <h2 class="title reveal">Alat &amp; <em>keahlian</em> yang saya pakai berkarya</h2>
+            <p class="eyebrow mono reveal">02 · Tools yang saya pakai</p>
+            <h2 class="title reveal">Tools yang sehari-hari saya <em>pakai</em></h2>
           </div>
-          <p class="lead reveal">Perangkat dan keterampilan yang saya gunakan sehari-hari — dari layar editor sampai meja mixer. Klik kartu untuk melihat proyek terkait.</p>
+          <p class="lead reveal">Dari aplikasi editing sampai meja mixer. Klik kartunya untuk lihat proyek yang pakai tools itu.</p>
         </div>
         <div class="chips reveal" id="toolFilters"></div>
         <div class="tool-grid" id="toolGrid"></div>
@@ -133,61 +139,12 @@
       <div class="container">
         <div class="section__head">
           <div>
-            <p class="eyebrow mono reveal">03 · Keahlian &amp; cara kerja</p>
-            <h2 class="title reveal">Cara saya <em>menghidupkan</em> ide</h2>
+            <p class="eyebrow mono reveal">03 · Yang bisa saya kerjakan</p>
+            <h2 class="title reveal">Hal yang biasa saya <em>kerjakan</em></h2>
           </div>
           <button type="button" class="btn btn--ghost btn--sm reveal" id="expandAll">Buka semua ＋</button>
         </div>
         <div class="accordion" id="accordion"></div>
-      </div>
-    </section>
-
-    <!-- ============ HIGHLIGHTS / ABOUT ============ -->
-    <section class="section" id="highlights" data-section="highlights">
-      <div class="container">
-        <div class="stats" id="stats"></div>
-        <div class="about">
-          <div class="about__text">
-            <p class="eyebrow mono reveal">04 · Tentang saya</p>
-            <h2 class="title reveal">Merangkai visual dengan <em>rasa</em> &amp; <em>gerak</em></h2>
-            <p class="reveal">Halo! Saya <strong>Mochammad Zidney Mas'ariellah</strong>, mahasiswa Teknik Informatika yang memiliki minat dan pengalaman dalam bidang desain grafis, editing, dan multimedia.</p>
-            <p class="reveal">Terbiasa mengerjakan berbagai proyek desain dan editing secara freelance dengan mengutamakan kreativitas, ketelitian, dan kualitas hasil kerja. Memiliki kemampuan komunikasi yang baik, mampu bekerja sama dalam tim, serta bertanggung jawab dalam menyelesaikan tugas dan proyek sesuai target.</p>
-            <div class="about__actions reveal">
-              <a href="#journey" class="btn btn--solid btn--sm">Lihat perjalanan</a>
-              <button type="button" class="chip-copy" data-copy="zidney953@gmail.com">
-                <span>zidney953@gmail.com</span><span class="chip-copy__icon" aria-hidden="true">⧉</span>
-              </button>
-            </div>
-          </div>
-          <div class="lanyard reveal" id="lanyard">
-            <svg class="lanyard__svg" aria-hidden="true">
-              <path id="strapBand" class="lanyard__band" d="M0 0" fill="none" stroke-linecap="butt"/>
-              <path id="strapShine" class="lanyard__shine" d="M0 0" fill="none"/>
-              <text id="strapText" class="lanyard__text" dominant-baseline="middle"><textPath href="#strapBand" startOffset="14">ZIDNEY · MULTIMEDIA · ZIDNEY · MULTIMEDIA · ZIDNEY · MULTIMEDIA · ZIDNEY · MULTIMEDIA</textPath></text>
-            </svg>
-            <div class="idholder" id="idHolder">
-              <div class="lanyard__clip"><span></span></div>
-              <div class="idcard" id="idcard" tabindex="0" aria-label="Kartu identitas. Klik untuk membalik, tarik untuk meregangkan tali.">
-                <div class="idcard__face idcard__front">
-                  <div class="idcard__hole"></div>
-                  <img src="assets/img/portrait.webp" alt="Foto Zidney" draggable="false">
-                  <div class="idcard__info">
-                    <span class="mono">ID · 2026</span>
-                    <strong>Zidney Mas'ariellah</strong>
-                    <span>Designer · Animator · Dev</span>
-                  </div>
-                </div>
-                <div class="idcard__face idcard__back">
-                  <div class="idcard__hole"></div>
-                  <span class="mono idcard__back-label">Scan · Follow Instagram</span>
-                  <div class="idcard__qr"><img src="assets/img/qr-instagram.png" alt="QR code Instagram @zidneymas" draggable="false"></div>
-                  <a class="idcard__ig" href="https://www.instagram.com/zidneymas" target="_blank" rel="noopener noreferrer">@zidneymas ↗</a>
-                </div>
-              </div>
-            </div>
-            <p class="lanyard__hint mono">Tarik kartunya · klik untuk membalik</p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -196,8 +153,8 @@
       <div class="container">
         <div class="section__head">
           <div>
-            <p class="eyebrow mono reveal">05 · Pendidikan, pengalaman &amp; organisasi</p>
-            <h2 class="title reveal">Jejak <em>perjalanan</em> saya</h2>
+            <p class="eyebrow mono reveal">04 · Sekolah, kuliah &amp; organisasi</p>
+            <h2 class="title reveal">Perjalanan saya <em>sejauh ini</em></h2>
           </div>
           <div class="pager reveal" id="journeyPager"></div>
         </div>
@@ -210,10 +167,10 @@
       <div class="container">
         <div class="section__head">
           <div>
-            <p class="eyebrow mono reveal">06 · Bukti pekerjaan</p>
-            <h2 class="title reveal">Bukti <em>kerja</em> &amp; turun lapangan</h2>
+            <p class="eyebrow mono reveal">05 · Bukti kerja</p>
+            <h2 class="title reveal">Proses kerja &amp; <em>di lapangan</em></h2>
           </div>
-          <p class="lead reveal">Tangkapan layar proses animasi di Alight Motion dan dokumentasi saat menangani live streaming &amp; sound system secara langsung.</p>
+          <p class="lead reveal">Screenshot proses animasi di Alight Motion, dan foto waktu saya pegang live streaming &amp; sound system di acara.</p>
         </div>
         <div class="chips reveal" id="proofFilters"></div>
         <div class="proof-grid" id="proofGrid"></div>
@@ -226,10 +183,10 @@
       <div class="container">
         <div class="section__head">
           <div>
-            <p class="eyebrow mono reveal">07 · Arsip</p>
+            <p class="eyebrow mono reveal">06 · Arsip</p>
             <h2 class="title reveal">Arsip karya &amp; <em>sertifikat</em></h2>
           </div>
-          <p class="lead reveal">Tiga map: hasil editing gambar &amp; video, proyek TI, dan sertifikat. Arahkan kursor ke map untuk mengintip isinya, klik map untuk membuka semuanya atau klik salah satu kertas.</p>
+          <p class="lead reveal">Ada tiga map: hasil editing, proyek TI, dan sertifikat. Arahkan kursor buat ngintip isinya, lalu klik map-nya atau salah satu kertasnya untuk lihat lebih jelas.</p>
         </div>
         <div class="cert-grid" id="certGrid" aria-label="Map arsip: hasil editing, proyek TI, dan sertifikat"></div>
       </div>
@@ -247,8 +204,8 @@
     <section class="contact" id="contact" data-section="contact">
       <canvas class="contact__stars" id="contactStars" aria-hidden="true"></canvas>
       <div class="container contact__inner">
-        <p class="eyebrow mono reveal">Siap berkolaborasi</p>
-        <h2 class="contact__title reveal">Mari wujudkan<br><em>karya</em> berikutnya bersama.</h2>
+        <p class="eyebrow mono reveal">Yuk kerja bareng</p>
+        <h2 class="contact__title reveal">Punya ide?<br>Yuk bikin <em>karya</em> bareng.</h2>
         <p class="mono contact__sub reveal">Desain · Motion · Live streaming · UI/UX</p>
 
         <div class="contact__card reveal" id="contactCard">
@@ -257,7 +214,7 @@
             <div class="contact__card-info">
               <span class="mono">Open for collaboration</span>
               <strong>Mochammad Zidney Mas'ariellah</strong>
-              <span>Designer · Animator · Visual Operator · App Dev</span>
+              <span>Designer · Video Editor · Visual Operator · App Dev</span>
             </div>
           </div>
         </div>
@@ -283,8 +240,8 @@
         <div class="footer__links">
           <a href="#work">Work</a><a href="#tools">Tools</a><a href="#proof">Proof</a>
         </div>
-        <span class="footer__status"><i></i> Tersedia untuk proyek &amp; kolaborasi</span>
-        <span class="mono">© <span id="year">2026</span> Zidney Mas'ariellah</span>
+        <span class="footer__status"><i></i> Lagi terbuka buat proyek baru</span>
+        <span class="footer__end"><span class="mono">© <span id="year">2026</span> Zidney Mas'ariellah</span><button type="button" class="footer__login mono" id="adminLogin">Login</button></span>
       </footer>
     </section>
   </main>
@@ -357,12 +314,12 @@
       <div class="fm">
         <div class="fm__side">
           <p class="eyebrow mono">Pesan langsung</p>
-          <h3 id="fmTitle" class="fm__title">Mulai <em>percakapan.</em></h3>
-          <p>Ceritakan ide, kebutuhan desain, video, atau acara yang butuh live streaming. Pesan akan dibuka di WhatsApp atau aplikasi email kamu.</p>
+          <h3 id="fmTitle" class="fm__title">Ngobrol <em>dulu</em> yuk.</h3>
+          <p>Ceritain aja idenya — desain, video, atau acara yang butuh live streaming. Pesannya nanti dibuka lewat WhatsApp atau aplikasi email kamu.</p>
           <ul class="fm__list mono">
             <li>✉ zidney953@gmail.com</li>
             <li>☏ +62 851-5645-0089</li>
-            <li>◎ Biasanya membalas dalam 1×24 jam</li>
+            <li>◎ Biasanya saya balas dalam sehari</li>
           </ul>
         </div>
         <form class="fm__form" id="contactForm" novalidate>
@@ -374,7 +331,7 @@
             <legend class="mono">Jenis kebutuhan</legend>
             <div class="chips" id="formTypes"></div>
           </fieldset>
-          <label>Pesan<textarea name="message" rows="5" required maxlength="1200" placeholder="Halo Zidney, saya ingin…"></textarea></label>
+          <label>Pesan<textarea name="message" rows="5" required maxlength="1200" placeholder="Halo Zidney, saya mau…"></textarea></label>
           <div class="fm__foot">
             <span class="mono fm__count" id="msgCount">0 / 1200</span>
             <div class="fm__send">
@@ -413,7 +370,10 @@
   </div>
 
   <script src="icons.js"></script>
+  <script src="site-config.js"></script>
   <script src="data.js"></script>
+  <script src="content.js"></script>
   <script src="script.js"></script>
+  <script src="admin.js"></script>
 </body>
 </html>

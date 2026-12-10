@@ -1,5 +1,5 @@
 /* Halaman karya per kategori — karya.html?k=<id> (data: WORK_PAGES di data.js) */
-(() => {
+SiteContent.ready(() => {
   "use strict";
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -109,4 +109,4 @@
     const dx = e.changedTouches[0].clientX - sx; sx = null;
     if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
   });
-})();
+});

@@ -206,6 +206,8 @@ main { position: relative; z-index: 1; }
    SECTIONS
    ========================================================= */
 .section { position: relative; padding: 130px 0; }
+.section--about { padding: 60px 0 20px; }
+.section--about .stats { margin-bottom: 0; }
 .section__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: 44px; flex-wrap: wrap; }
 .section__head > div:first-child { max-width: 640px; }
 
@@ -801,3 +803,89 @@ main { position: relative; z-index: 1; }
 /* Kartu kategori di bagian Work (beranda) */
 a.work-card { color: inherit; text-decoration: none; }
 .work-card__go { display: inline-flex; align-items: center; gap: 8px; }
+
+/* ---------- LOGIN PEMILIK & PANEL EDIT (admin.js) ---------- */
+.footer__end { display: inline-flex; align-items: center; gap: 14px; }
+.footer__login { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); transition: background .25s, color .25s, border-color .25s; }
+.footer__login:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+.footer__login.is-admin { border-color: #4ade80; color: #4ade80; }
+.footer__login:disabled { opacity: .5; cursor: wait; }
+@media (min-width: 761px) { .footer { padding-right: 120px; } }
+
+body.adm-open { overflow: hidden; }
+.adm { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 18px; }
+.adm[hidden] { display: none; }
+.adm__backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px); }
+.adm__box { position: relative; width: min(1180px, 100%); height: min(860px, 100%); display: flex; flex-direction: column; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.adm__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.adm__eyebrow { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #4ade80; }
+.adm__who { font-size: 11px; color: var(--faint); margin-top: 2px; }
+.adm__actions { display: flex; align-items: center; gap: 8px; }
+.adm__save.is-dirty { box-shadow: 0 0 0 3px rgba(74, 222, 128, .45); }
+.adm__x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2); }
+.adm__x:hover { background: var(--surface-2); }
+.adm__body { flex: 1; min-height: 0; display: grid; grid-template-columns: 260px 1fr; }
+.adm__nav { overflow-y: auto; padding: 12px; border-right: 1px solid var(--line); }
+.adm__group { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin: 14px 8px 6px; }
+.adm__group:first-child { margin-top: 2px; }
+.adm__nav button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; text-align: left; font-size: 13px; color: var(--muted); }
+.adm__nav button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm__nav button small { font-size: 10px; opacity: .7; }
+.adm__nav button:hover { background: var(--surface-2); }
+.adm__nav button.is-active { background: var(--text); color: var(--bg); }
+.adm__editor { overflow-y: auto; padding: 20px 22px 40px; }
+.adm__title { font-family: var(--serif); font-size: 30px; font-weight: 400; margin-bottom: 14px; }
+.adm__field, .adm__mini { display: grid; gap: 6px; font-size: 11px; letter-spacing: .04em; color: var(--faint); margin-bottom: 12px; }
+.adm__mini { margin-bottom: 8px; font-size: 10.5px; }
+.adm input, .adm textarea, .adm select { width: 100%; font: inherit; font-size: 13.5px; letter-spacing: 0; color: var(--text); background: var(--bg); border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 11px; resize: vertical; }
+.adm input:focus, .adm textarea:focus, .adm select:focus { outline: none; border-color: var(--text); }
+.adm__mini textarea { font-size: 12.5px; padding: 7px 9px; }
+.adm__media-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 22px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.adm__media-head .mono { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.adm__add { display: flex; gap: 8px; flex-wrap: wrap; }
+.adm__upload { cursor: pointer; }
+.adm__progress { display: grid; gap: 6px; margin-bottom: 12px; font-size: 11px; color: var(--faint); }
+.adm__progress[hidden] { display: none; }
+.adm__progress i { display: block; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.adm__progress b { display: block; height: 100%; background: #4ade80; transition: width .2s; }
+.adm__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.adm__empty { color: var(--faint); font-size: 13px; }
+.adm__card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+.adm__thumb { position: relative; aspect-ratio: 16 / 10; background: var(--surface-2); display: grid; place-items: center; }
+.adm__thumb img { width: 100%; height: 100%; object-fit: contain; }
+.adm__thumb.is-video::after { content: "▶ Video"; position: absolute; left: 8px; top: 8px; font: 500 10px var(--mono); padding: 3px 7px; border-radius: 99px; background: rgba(0, 0, 0, .7); color: #fff; }
+.adm__card-body { padding: 10px; display: flex; flex-direction: column; flex: 1; }
+.adm__card-tools { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.adm__card-tools .mono { font-size: 10px; color: var(--faint); }
+.adm__card-tools button { min-width: 30px; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line-2); font-size: 12px; }
+.adm__card-tools button:hover:not(:disabled) { background: var(--surface-2); }
+.adm__card-tools button:disabled { opacity: .3; cursor: default; }
+.adm__card-tools .adm__del { color: #f87171; border-color: rgba(248, 113, 113, .4); }
+.adm__card-tools .adm__del:hover { background: rgba(248, 113, 113, .12); }
+@media (max-width: 760px) {
+  .adm { padding: 0; }
+  .adm__box { height: 100%; border-radius: 0; }
+  .adm__body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .adm__nav { max-height: 150px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .adm__editor { padding: 16px 14px 40px; }
+  .adm__head { flex-wrap: wrap; }
+}
+/* Jendela login & ganti password */
+.adm--top { z-index: 410; }
+.adm__login { position: relative; width: min(400px, 100%); display: grid; gap: 4px; padding: 30px 26px 24px; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--radius); box-shadow: var(--shadow); }
+.adm__login .adm__x { position: absolute; top: 14px; right: 14px; }
+.adm__login .adm__title { margin: 4px 0 16px; }
+.adm__login .adm__title em { font-style: italic; }
+.adm__pass { position: relative; display: block; }
+.adm__pass input { padding-right: 64px; }
+.adm__pass button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: 500 11px var(--mono); padding: 5px 8px; border-radius: 7px; color: var(--faint); }
+.adm__pass button:hover { background: var(--surface-2); color: var(--text); }
+.adm__msg { font-size: 12.5px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; background: rgba(74, 222, 128, .1); color: #4ade80; margin-bottom: 8px; }
+.adm__msg.is-error { background: rgba(248, 113, 113, .1); color: #f87171; }
+.adm__msg[hidden] { display: none; }
+.adm__submit { width: 100%; justify-content: center; margin-top: 4px; }
+.adm__forgot { justify-self: center; margin-top: 10px; font-size: 12.5px; color: var(--faint); text-decoration: underline; text-underline-offset: 3px; }
+.adm__forgot:hover, .adm__forgot.is-hint { color: var(--text); }
+.adm__forgot:disabled { opacity: .5; cursor: default; }
+[data-theme="light"] .adm__msg { color: #15803d; }
+[data-theme="light"] .adm__msg.is-error { color: #b91c1c; }

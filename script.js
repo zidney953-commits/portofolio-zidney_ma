@@ -2,7 +2,7 @@
    PORTOFOLIO ZIDNEY — script.js
    Konten diambil dari data.js
    ========================================================= */
-(() => {
+SiteContent.ready(() => {
   "use strict";
 
   const $ = (s, root = document) => root.querySelector(s);
@@ -277,7 +277,7 @@
         <h3 class="work-card__title">${esc(p.title)}</h3>
         <p class="work-card__desc">${esc(p.summary)}</p>
         <div class="work-card__tags">${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-        <div class="work-card__more"><span>Lihat studi kasus</span><span>→</span></div>
+        <div class="work-card__more"><span>Lihat detail</span><span>→</span></div>
       </div>
     </article>`;
   /* Bidang Multimedia: kartu kategori, masing-masing membuka halaman sendiri (karya.html?k=<id>) */
@@ -601,9 +601,9 @@
      ========================================================= */
   const designImgs = new Set(PROJECTS.filter((p) => ["design", "brand"].includes(p.category)).flatMap((p) => p.images.map((i) => i.src)));
   const STATS = [
-    { tag: "Pondok", num: 3, suffix: " Thn", label: "Tim multimedia", desc: "Dokumentasi, live streaming & sound system" },
-    { tag: "Karya", num: PROJECTS.length, suffix: "", label: "Proyek & karya", desc: "Dari aplikasi hingga motion" },
-    { tag: "Visual", num: designImgs.size, suffix: "+", label: "Desain visual", desc: "Poster, logo, frame & merchandise" },
+    { tag: "Pondok", num: 3, suffix: " Thn", label: "Tim multimedia", desc: "Dokumentasi, live & sound" },
+    { tag: "Karya", num: PROJECTS.length, suffix: "", label: "Proyek & karya", desc: "Aplikasi sampai motion" },
+    { tag: "Visual", num: designImgs.size, suffix: "+", label: "Desain visual", desc: "Poster, logo & merch" },
     { tag: "Peran", num: JOURNEY.length, suffix: "", label: "Peran & organisasi", desc: "Pondok, OSIS & kampus" },
   ];
   $("#stats").innerHTML = STATS.map((s, i) => `
@@ -629,6 +629,7 @@
      ========================================================= */
   (function lanyard() {
     const wrap = $("#lanyard"), holder = $("#idHolder"), card = $("#idcard");
+    if (!wrap) return;
     const band = $("#strapBand"), shine = $("#strapShine"), text = $("#strapText");
     const TOP = 150;                 // jarak titik gantung di atas container
     const REST = 255, K = 0.22, G = 0.55, DAMP = 0.986, MAX = REST * 1.3;
@@ -764,7 +765,7 @@
             <button type="button" class="jm__proof" data-proof="${k}" aria-label="Lihat bukti: ${esc(p.cap)}">
               <span class="jm__thumb"><img src="${p.thumb || p.src}"${p.pos || p.fit ? ` style="${p.pos ? `object-position:${esc(p.pos)};` : ""}${p.fit ? `object-fit:${esc(p.fit)};padding:8px;` : ""}"` : ""} alt="${esc(p.cap)}" loading="lazy" draggable="false">${p.video ? `<span class="jm__play" aria-hidden="true">▶</span>` : ""}</span><span class="jm__cap">${esc(p.cap)}</span>
             </button>`).join("")}</div>${j.proofNote ? `<p class="jm__note">${esc(j.proofNote)}</p>` : ""}`
-        : `<p class="jm__empty">${esc(j.proofNote || "Belum ada bukti yang dilampirkan untuk pengalaman ini.")}</p>`}
+        : `<p class="jm__empty">${esc(j.proofNote || "Belum ada bukti untuk pengalaman ini.")}</p>`}
       ${j.project && projectById(j.project) ? `<button type="button" class="btn btn--ghost btn--sm jm__project" data-open-project="${esc(j.project)}">Buka proyek ${esc(projectById(j.project).title)} →</button>` : ""}`;
     openModal(jModal);
     jModal.querySelector(".modal__panel").scrollTop = 0;
@@ -1013,7 +1014,7 @@
      ========================================================= */
   const SECTIONS = [
     ["home", "Home"], ["work", "Karya pilihan"], ["tools", "Tools & keterampilan"], ["expertise", "Keahlian"],
-    ["highlights", "Highlights & tentang saya"], ["journey", "Perjalanan"], ["proof", "Bukti kerja"], ["contact", "Kontak"],
+    ["journey", "Perjalanan"], ["proof", "Bukti kerja"], ["contact", "Kontak"],
   ];
   const go = (id) => document.getElementById(id).scrollIntoView({ behavior: "smooth" });
   const PALETTE = [
@@ -1142,4 +1143,4 @@
 
   /* ---------- START ---------- */
   runLoader(() => { observeReveals(); onScroll(); });
-})();
+});

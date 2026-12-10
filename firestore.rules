@@ -1,0 +1,18 @@
+rules_version = '2';
+// Rules Firestore untuk portofolio.
+// Salin isi file ini ke Firebase Console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Konten portofolio: semua orang boleh baca, hanya pemilik yang boleh ubah.
+    match /site/content {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.email == 'mochzidneymasariellah@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    // Selain itu tertutup.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
