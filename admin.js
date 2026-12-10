@@ -44,6 +44,9 @@
     auth.onAuthStateChanged(a, (u) => setUser(u));
     return fb;
   }
+  /* Link di email langsung diarahkan ke website ini (bukan halaman bawaan Firebase).
+     Template email Firebase terkunci untuk project ini, jadi pengalihan diatur dari sini. */
+  const linkSettings = () => ({ url: location.origin + location.pathname, handleCodeInApp: true });
   const isAdmin = (u) => !!u && String(u.email || "").toLowerCase() === ADMIN;
 
   function setUser(u) {
@@ -155,7 +158,7 @@
     b.disabled = true;
     try {
       const { auth, mod } = await loadFirebase();
-      await mod.sendPasswordResetEmail(auth, ADMIN, { url: location.origin + location.pathname });
+      await mod.sendPasswordResetEmail(auth, ADMIN, linkSettings());
       loginMsg(`Email sudah dikirim ke ${ADMIN}. Buka Gmail (cek juga folder Spam), klik tombol "Buat password baru", nanti website ini terbuka dan kamu bisa langsung ganti password di sini.`);
     } catch (e) {
       loginMsg(authMsg(e), true);
@@ -410,7 +413,7 @@
     if (!user) throw new Error("Belum login");
     await user.reload();
     if (!user.emailVerified) {
-      await fb.mod.sendEmailVerification(user).catch(() => {});
+      await fb.mod.sendEmailVerification(user, linkSettings()).catch(() => {});
       throw new Error(`email belum diverifikasi. Link verifikasi sudah dikirim ke ${user.email} — klik link-nya di Gmail, lalu klik Simpan lagi`);
     }
     const o = toOverrides(groups);
