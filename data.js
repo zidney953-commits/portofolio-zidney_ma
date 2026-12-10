@@ -642,3 +642,118 @@ const MUSIC = {
     { file: "shine.mp3", title: "Shine", artist: "Onycs" },
   ],
 };
+
+/* ---------- HALAMAN KARYA PER KATEGORI (karya.html?k=<id>) ----------
+   Bagian Work di beranda menampilkan kartu kategori ini; tiap kartu membuka halamannya sendiri.
+   VID("nama") → assets/video/nama.mp4 + poster assets/img/nama-poster.webp
+   PIC("nama") → assets/img/nama.webp */
+const VID = (name, cap) => ({ src: `assets/video/${name}.mp4`, poster: IMG(`${name}-poster`), cap, video: true });
+const PIC = (name, cap) => ({ src: IMG(name), cap });
+const WORK_PAGES = [
+  {
+    id: "video-editing", title: "Video", em: "Editing",
+    desc: "Bumper acara, konten podcast, dan video sinematik — dari memilih footage, menyusun alur, hingga color grading dan ekspor akhir.",
+    coverVideo: "assets/video/drone-idjen.mp4", coverPoster: IMG("drone-idjen-poster"),
+    items: [
+      VID("drone-idjen", "Idjen Cinematic — Kota Malang"),
+      VID("bumper-statik-2026", "Bumper Statik 2026"),
+      VID("bumper-guest-lecture", "Bumper International Guest Lecture"),
+      VID("bumper-1", "Bumper Halal Bihalal & Milad ke-2 Istabana"),
+      VID("podcast-bts", "Behind the scenes produksi Podcast Logika Muda"),
+      VID("drone-grading", "Color grading footage drone (9:16)"),
+      PIC("motion-5", "Konten video “Lanjutan Unboxing”"),
+    ],
+  },
+  {
+    id: "video-animasi", title: "Video", em: "Animasi",
+    desc: "Logo reveal, twibbon animasi, dan konten motion yang dikerjakan di Alight Motion — dari keyframe hingga ekspor akhir.",
+    coverVideo: "assets/video/logo-reveal-3d.mp4", coverPoster: IMG("logo-reveal-3d-poster"),
+    items: [
+      VID("statik-2026-reveal", "Logo reveal HIMATIF × STATIK 2026"),
+      VID("logo-reveal-3d", "Logo reveal 3D — UIN Malang"),
+      VID("logo-reveal-1", "Logo reveal STATIK — 16:9"),
+      VID("logo-reveal-2", "Logo reveal Himpunan Mahasiswa TI — 9:16"),
+      VID("logo-reveal-timeline", "Logo reveal STATIK — versi story 9:16"),
+      VID("motion-demo", "Rekaman layar proses animasi"),
+      PIC("motion-1", "Animasi logo Podcast Logika Muda"),
+      PIC("motion-6", "Twibbon animasi — I'm Ready for Statik 2026"),
+      PIC("motion-7", "Bumper Statik — Welcome to the Journey"),
+      PIC("motion-2", "Rules & guidelines — Statik 2026"),
+      PIC("motion-3", "Animasi konten proyek 21"),
+      PIC("motion-4", "Animasi Follow Sosial Media TPI Porong"),
+      PIC("motion-8", "Proses animasi di Alight Motion"),
+    ],
+  },
+  {
+    id: "desain-grafis", title: "Desain", em: "Grafis",
+    desc: "Poster acara, konten media sosial, frame live, dan materi publikasi dengan tipografi, warna, dan layout yang konsisten.",
+    items: [
+      PIC("poster-habis-gelap", "Poster — Habis Gelap Terbitlah Terang"),
+      PIC("poster-milad-info", "Informasi Milad ke-2 Istabana"),
+      PIC("poster-milad-soon", "Teaser — Coming soon Milad ke-2"),
+      PIC("poster-haul", "Poster Haul"),
+      PIC("poster-gathering", "Gathering vol. 2"),
+      PIC("poster-mission-complete", "Poster — Mission Complete"),
+      PIC("journey-uinux-oprec", "Poster Open Recruitment Pengurus UINUX 2026–2027"),
+      PIC("frame-live-report", "Frame live report"),
+      PIC("frame-live-repost", "Frame live repost"),
+      PIC("poster-preorder-kaos", "Pre-order kaos Halal Bihalal vol. 2"),
+      PIC("poster-follow-tpi", "Follow media sosial TPI Porong"),
+      PIC("poster-ngabari", "Poster Ngabari"),
+      PIC("banner-logika-muda", "Banner — Podcast Logika Muda"),
+      PIC("kkm-coming-soon", "KKM Mandiri — Coming soon"),
+      PIC("kkm-vest", "KKM Mandiri — Desain rompi"),
+    ],
+  },
+  {
+    id: "desain-logo", title: "Desain", em: "Logo",
+    desc: "Logo, emblem, dan watermark untuk komunitas, podcast, hingga identitas pribadi — dibuat sederhana dan mudah dikenali.",
+    items: [
+      PIC("logo-zdnx", "Emblem ZDNX"),
+      PIC("logo-logika-muda", "Logo Podcast Logika Muda"),
+      PIC("logo-patricx", "Logo Patricx"),
+      PIC("logo-avenaloka", "Logo Avenaloka"),
+      PIC("logo-zdny-prst", "Watermark @Zdny.prst"),
+      PIC("kkm-logo", "Logo KKM Mandiri TRIVELA"),
+      PIC("kkm-lockup", "Lockup logo KKM Mandiri"),
+    ],
+  },
+  {
+    id: "pilot-drone", title: "Pilot", em: "Drone",
+    desc: "Footage udara dengan DJI Lito X1 — diterbangkan, direkam, diedit, dan di-color grading sendiri.",
+    coverVideo: "assets/video/drone-kampus3.mp4", coverPoster: IMG("drone-kampus3-poster"),
+    items: [
+      VID("drone-idjen", "Idjen Cinematic — sinematik malam Jalan Ijen, Malang"),
+      VID("drone-butak", "Senja dengan latar Gunung Butak"),
+      VID("drone-kampus3", "Kampus 3 UIN Maulana Malik Ibrahim Malang dari udara"),
+      VID("drone-kota", "Footage udara kota Malang"),
+      VID("drone-nyore", "Nyore — terbang sore sambil memegang remote"),
+      VID("drone-grading", "Hasil color grading footage drone (9:16)"),
+      VID("drone-pilot-1", "Dokumentasi — saya menerbangkan drone dari tangan (hand launch)"),
+      VID("drone-pilot-2", "Dokumentasi — saya mengendalikan drone dengan remote DJI"),
+    ],
+  },
+  {
+    id: "live-streaming", title: "Operator", em: "Live Streaming",
+    desc: "Menyiapkan dan menjalankan siaran langsung acara pondok dan kampus — kamera, switcher, software streaming, hingga produksi podcast.",
+    items: [
+      PIC("field-stream", "Setup live streaming"),
+      PIC("field-2", "Menjalankan live streaming di acara"),
+      PIC("field-4", "Tim live streaming"),
+      PIC("field-7", "Bertugas di meja operator"),
+      PIC("field-5", "Bersama tim di lokasi acara"),
+      VID("podcast-1", "Mengoperasikan software produksi saat rekaman podcast"),
+      VID("podcast-5", "Memantau jalannya rekaman dari ruang kontrol"),
+      VID("podcast-2", "Mengecek preview kamera sebelum take"),
+    ],
+  },
+  {
+    id: "sound-system", title: "Sound", em: "System",
+    desc: "Mengoperasikan mixer dan sound system untuk pengajian, wisuda, dan acara besar — dari cek sound hingga acara selesai.",
+    items: [
+      PIC("field-sound", "Mengoperasikan sound system"),
+      PIC("field-mixer", "Turun lapangan — mixer sound"),
+      PIC("field-6", "Tim multimedia di meja mixer"),
+    ],
+  },
+];

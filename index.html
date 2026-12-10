@@ -47,7 +47,6 @@
         <a href="#expertise" data-nav="expertise">Expertise</a>
         <a href="#highlights" data-nav="highlights">Highlights</a>
         <a href="#journey" data-nav="journey">Journey</a>
-        <a href="#gallery" data-nav="gallery">Gallery</a>
         <a href="#proof" data-nav="proof">Proof</a>
         <a href="#contact" data-nav="contact" class="nav__mobile-only">Contact</a>
       </nav>
@@ -56,7 +55,6 @@
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <span class="mono" id="themeLabel">DARK</span>
       </button>
-      <a href="#contact" class="nav__cta">Say hi <span aria-hidden="true">↗</span></a>
       <button class="nav__burger" id="navBurger" type="button" aria-label="Buka menu" aria-expanded="false"><span></span><span></span></button>
     </div>
   </header>
@@ -106,7 +104,7 @@
           <div>
             <p class="eyebrow mono reveal">01 · Proyek & karya pilihan</p>
             <h2 class="title reveal">Karya <em>pilihan</em> &amp; studi kasus</h2>
-            <p class="lead reveal">Dua bidang yang saya tekuni: multimedia &amp; editing visual, serta TI &amp; pengembangan aplikasi. Klik kartu untuk melihat detail &amp; galeri lengkapnya.</p>
+            <p class="lead reveal">Dua bidang yang saya tekuni: multimedia &amp; editing visual, serta TI &amp; pengembangan aplikasi. Klik kartu kategori untuk membuka halaman karyanya, atau kartu aplikasi untuk melihat detail proyeknya.</p>
           </div>
         </div>
         <div class="work-fields" id="workFields"></div>
@@ -207,26 +205,12 @@
       </div>
     </section>
 
-    <!-- ============ GALLERY ============ -->
-    <section class="section gallery" id="gallery" data-section="gallery">
-      <canvas class="gallery__rain" id="galleryRain" aria-hidden="true"></canvas>
-      <div class="gallery__stage" id="galleryStage">
-        <div class="gallery__center reveal">
-          <p class="eyebrow mono">06 · Event &amp; dokumentasi</p>
-          <h2 class="title">Event &amp; <em>dokumentasi</em></h2>
-          <p>Momen yang saya abadikan dan tangani — wisuda, haflah, halal bihalal, perayaan milad, hingga kegiatan harian pondok. Arahkan kursor dan klik foto untuk melihat lebih dekat.</p>
-          <p class="mono gallery__count" id="galleryCount"></p>
-          <button type="button" class="btn btn--solid btn--sm" id="galleryAll">Lihat semua foto →</button>
-        </div>
-      </div>
-    </section>
-
     <!-- ============ PROOF ============ -->
     <section class="section" id="proof" data-section="proof">
       <div class="container">
         <div class="section__head">
           <div>
-            <p class="eyebrow mono reveal">07 · Bukti pekerjaan</p>
+            <p class="eyebrow mono reveal">06 · Bukti pekerjaan</p>
             <h2 class="title reveal">Bukti <em>kerja</em> &amp; turun lapangan</h2>
           </div>
           <p class="lead reveal">Tangkapan layar proses animasi di Alight Motion dan dokumentasi saat menangani live streaming &amp; sound system secara langsung.</p>
@@ -242,17 +226,12 @@
       <div class="container">
         <div class="section__head">
           <div>
-            <p class="eyebrow mono reveal">08 · Sertifikat</p>
-            <h2 class="title reveal">Sertifikat &amp; <em>pengakuan</em></h2>
+            <p class="eyebrow mono reveal">07 · Arsip</p>
+            <h2 class="title reveal">Arsip karya &amp; <em>sertifikat</em></h2>
           </div>
-          <p class="lead reveal">Sertifikat dari kepengurusan multimedia pondok dan kepanitiaan acara kampus. Klik sertifikat untuk melihat ukuran penuh.</p>
+          <p class="lead reveal">Tiga map: hasil editing gambar &amp; video, proyek TI, dan sertifikat. Arahkan kursor ke map untuk mengintip isinya, klik map untuk membuka semuanya atau klik salah satu kertas.</p>
         </div>
-        <div class="cert-nav" id="certNav" hidden>
-          <span class="cert-nav__count mono" id="certCount"></span>
-          <button type="button" id="certPrev" aria-label="Sertifikat sebelumnya">←</button>
-          <button type="button" id="certNext" aria-label="Sertifikat berikutnya">→</button>
-        </div>
-        <div class="cert-grid" id="certGrid" tabindex="0" aria-label="Daftar sertifikat, geser ke kanan untuk melihat lainnya"></div>
+        <div class="cert-grid" id="certGrid" aria-label="Map arsip: hasil editing, proyek TI, dan sertifikat"></div>
       </div>
     </section>
 
@@ -302,7 +281,7 @@
 
       <footer class="footer container">
         <div class="footer__links">
-          <a href="#work">Work</a><a href="#tools">Tools</a><a href="#gallery">Gallery</a><a href="#proof">Proof</a>
+          <a href="#work">Work</a><a href="#tools">Tools</a><a href="#proof">Proof</a>
         </div>
         <span class="footer__status"><i></i> Tersedia untuk proyek &amp; kolaborasi</span>
         <span class="mono">© <span id="year">2026</span> Zidney Mas'ariellah</span>

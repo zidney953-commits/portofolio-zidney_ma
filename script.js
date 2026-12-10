@@ -280,7 +280,41 @@
         <div class="work-card__more"><span>Lihat studi kasus</span><span>→</span></div>
       </div>
     </article>`;
+  /* Bidang Multimedia: kartu kategori, masing-masing membuka halaman sendiri (karya.html?k=<id>) */
+  const CAT_WIDE = new Set([0, 5]);
+  const catCard = (c, i) => {
+    const imgs = c.items.filter((it) => !it.video).map((it) => it.src);
+    const nVid = c.items.filter((it) => it.video).length;
+    const cover = c.coverPoster || imgs[0] || (c.items[0] && c.items[0].poster);
+    const meta = [nVid && `${nVid} video`, c.items.length - nVid && `${c.items.length - nVid} foto`].filter(Boolean).join(" · ");
+    return `
+    <a class="work-card reveal${CAT_WIDE.has(i) ? " work-card--featured" : ""}" href="karya.html?k=${c.id}" aria-label="Buka halaman ${esc(c.title)} ${esc(c.em)}">
+      <div class="work-card__media fit" style="--img:url('${cover}')">
+        ${c.coverVideo
+          ? `<video class="work-card__video" src="${c.coverVideo}" poster="${c.coverPoster || cover}" muted loop playsinline preload="metadata" aria-label="${esc(c.title)} ${esc(c.em)}"></video>`
+          : `<img src="${cover}" alt="${esc(c.title)} ${esc(c.em)}" loading="lazy" draggable="false"${imgs.length > 1 ? ` class="work-card__slide" data-slides="${esc(imgs.join("|"))}"` : ""}>`}
+        <span class="work-card__badge mono">${c.items.length} media</span>
+      </div>
+      <div class="work-card__body">
+        <span class="work-card__meta mono">${pad(i + 1)} · ${meta}</span>
+        <h3 class="work-card__title">${esc(c.title)} ${esc(c.em)}</h3>
+        <p class="work-card__desc">${esc(c.desc)}</p>
+        <div class="work-card__more"><span>Buka halaman</span><span>→</span></div>
+      </div>
+    </a>`;
+  };
   workFields.innerHTML = FIELDS.map((f) => {
+    if (f.id === "media") return `
+      <div class="work-field" id="field-${f.id}">
+        <div class="work-field__head reveal">
+          <div>
+            <p class="eyebrow mono">Bidang ${esc(f.no)} · ${pad(WORK_PAGES.length)} kategori</p>
+            <h3 class="work-field__title">${esc(f.title)} <em>${esc(f.em)}</em></h3>
+            <p class="work-field__desc">${esc(f.desc)}</p>
+          </div>
+        </div>
+        <div class="work-grid">${WORK_PAGES.map(catCard).join("")}</div>
+      </div>`;
     const list = PROJECTS.filter((p) => f.cats.includes(p.category));
     if (!list.length) return "";
     const cats = CATEGORIES.filter((c) => c.id !== "all" && list.some((p) => p.category === c.id));
@@ -530,8 +564,8 @@
     const p = projectById(x.project);
     const ji = x.journey ? JOURNEY.findIndex((j) => j.role === x.journey) : -1, jr = JOURNEY[ji];
     const jCover = jr && jr.proofs && jr.proofs[0] ? jr.proofs[0].src : "";
-    return `<div class="acc reveal${i === 0 ? " is-open" : ""}">
-      <button type="button" class="acc__head" aria-expanded="${i === 0}">
+    return `<div class="acc reveal">
+      <button type="button" class="acc__head" aria-expanded="false">
         <span class="acc__num mono">${pad(i + 1)}</span>
         <span class="acc__title">${esc(x.title)} <em>${esc(x.accent)}</em></span>
         <span class="acc__tags">${x.tags.map(esc).join("<span>·</span>")}</span>
@@ -824,58 +858,6 @@
   addSwipe($(".lightbox__figure"), (dir) => showLb(lb.idx + dir));
 
   /* =========================================================
-     GALLERY — floating photos
-     ========================================================= */
-  const SLOTS = [
-    [5, 8, 190, -6, "4/5", 1.2], [22, 3, 170, 4, "4/3", 0.6], [68, 4, 180, 5, "4/5", 1], [85, 16, 160, -4, "3/4", 0.7],
-    [3, 42, 170, 3, "4/3", 0.8], [15, 64, 200, -3, "4/5", 1.3], [80, 44, 200, -5, "4/3", 1.1], [88, 70, 150, 6, "3/4", 0.6],
-    [30, 80, 180, 5, "4/3", 0.9], [62, 76, 170, -4, "4/5", 1.2], [42, 2, 150, -3, "4/3", 0.5], [47, 88, 160, 3, "4/3", 0.7],
-    [24, 34, 130, -8, "3/4", 0.4], [70, 30, 130, 7, "3/4", 0.45],
-  ];
-  const stage = $("#galleryStage");
-  const floats = document.createElement("div");
-  floats.className = "gallery__floats";
-  floats.innerHTML = EVENTS.map((ev, i) => {
-    const [l, t, w, r, , depth] = SLOTS[i % SLOTS.length];
-    return `<button type="button" class="float-photo" data-ev="${i}" data-depth="${depth}" data-w="${w}" style="left:${l}%;top:${t}%;--w:${w}px;--r:${r}deg;--d:${7 + (i % 5)}s;animation-delay:-${i * 0.7}s">
-      <img src="${ev.src}" alt="${esc(ev.cap)}" loading="lazy" draggable="false"><span>${esc(ev.cap)}</span></button>`;
-  }).join("");
-  stage.appendChild(floats);
-  $$(".float-photo img", floats).forEach((img) => {
-    const fit = () => { if (img.naturalHeight > img.naturalWidth) { const b = img.parentElement; b.style.setProperty("--w", Math.round(b.dataset.w * 0.72) + "px"); } };
-    img.complete ? fit() : img.addEventListener("load", fit, { once: true });
-  });
-  $("#galleryCount").textContent = `${pad(EVENTS.length)} foto · dokumentasi acara`;
-  floats.addEventListener("click", (e) => { const b = e.target.closest("[data-ev]"); if (b) openLightbox(EVENTS, +b.dataset.ev); });
-  $("#galleryAll").addEventListener("click", () => openLightbox(EVENTS, 0));
-  if (finePointer && !reduceMotion) {
-    const photos = $$(".float-photo", floats);
-    stage.addEventListener("pointermove", (e) => {
-      const r = stage.getBoundingClientRect();
-      const dx = (e.clientX - r.left) / r.width - 0.5, dy = (e.clientY - r.top) / r.height - 0.5;
-      photos.forEach((p) => {
-        const d = +p.dataset.depth * 40;
-        p.style.setProperty("--px", `${-dx * d}px`); p.style.setProperty("--py", `${-dy * d}px`);
-      });
-    });
-  }
-  /* Gallery light rain */
-  canvasLoop($("#galleryRain"), (ctx, w, h) => ({
-    rgb: rainRGB(),
-    drops: Array.from({ length: Math.round(w / 9) }, () => ({ x: Math.random() * w, y: Math.random() * h, l: 30 + Math.random() * 120, v: 4 + Math.random() * 9, a: 0.05 + Math.random() * 0.25 })),
-  }), (ctx, w, h, s) => {
-    ctx.clearRect(0, 0, w, h);
-    s.drops.forEach((d) => {
-      const g = ctx.createLinearGradient(d.x, d.y - d.l, d.x, d.y);
-      g.addColorStop(0, `rgba(${s.rgb},0)`); g.addColorStop(1, `rgba(${s.rgb},${d.a})`);
-      ctx.strokeStyle = g; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(d.x, d.y - d.l); ctx.lineTo(d.x, d.y); ctx.stroke();
-      d.y += d.v;
-      if (d.y - d.l > h) { d.y = -Math.random() * 100; d.x = Math.random() * w; }
-    });
-  }, 40);
-
-  /* =========================================================
      PROOF
      ========================================================= */
   const proofGrid = $("#proofGrid"), proofFilters = $("#proofFilters"), proofMore = $("#proofMore");
@@ -919,36 +901,62 @@
   /* =========================================================
      SERTIFIKAT
      ========================================================= */
+  /* Arsip — tiga map: hasil editing (kiri), proyek TI (tengah), sertifikat (kanan).
+     Hover: kertas mengipas keluar; klik map: buka semua isinya; klik kertas: buka item itu. */
   const certGrid = $("#certGrid");
-  certGrid.innerHTML = CERTS.map((c, i) => `
-    <button type="button" class="cert reveal" data-cert="${i}" style="transition-delay:${i * 80}ms" aria-label="Lihat sertifikat: ${esc(c.cap)}">
-      <span class="cert__frame"><img src="${c.src}" alt="${esc(c.cap)}" loading="lazy" draggable="false"></span>
-      <span class="cert__meta">
-        <span class="cert__num mono">${pad(i + 1)}</span>
-        <span class="cert__text"><strong>${esc(c.role)}</strong><span>${esc(c.org)}</span></span>
-        <span class="cert__date mono">${esc(c.date)}</span>
-      </span>
-    </button>`).join("");
-  certGrid.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-cert]"); if (b) openLightbox(CERTS, +b.dataset.cert);
+  const editItems = [], editSeen = new Set();
+  PROJECTS.filter((p) => ["motion", "design", "brand"].includes(p.category)).forEach((p) => {
+    projVideos(p).forEach((v) => { if (!editSeen.has(v.src)) { editSeen.add(v.src); editItems.push({ src: v.poster, video: v.src, cap: v.cap }); } });
+    p.images.forEach((im) => { if (!editSeen.has(im.src)) { editSeen.add(im.src); editItems.push({ src: im.src, cap: im.cap }); } });
   });
-  const certNav = $("#certNav"), certPrev = $("#certPrev"), certNext = $("#certNext");
-  const certStep = () => { const c = certGrid.querySelector(".cert"); return c ? c.offsetWidth + parseFloat(getComputedStyle(certGrid).columnGap || 0) : certGrid.clientWidth; };
-  function certUpdate() {
-    const max = certGrid.scrollWidth - certGrid.clientWidth;
-    certNav.hidden = max <= 2;
-    certPrev.disabled = certGrid.scrollLeft <= 2;
-    certNext.disabled = certGrid.scrollLeft >= max - 2;
-    const perView = Math.max(1, Math.round(certGrid.clientWidth / certStep()));
-    const first = Math.round(certGrid.scrollLeft / certStep());
-    const last = Math.min(CERTS.length, first + perView);
-    $("#certCount").textContent = `${pad(first + 1)}${last > first + 1 ? "–" + pad(last) : ""} / ${pad(CERTS.length)} · geser untuk lainnya`;
-  }
-  certPrev.addEventListener("click", () => certGrid.scrollBy({ left: -certStep() }));
-  certNext.addEventListener("click", () => certGrid.scrollBy({ left: certStep() }));
-  certGrid.addEventListener("scroll", certUpdate, { passive: true });
-  addEventListener("resize", certUpdate);
-  certUpdate();
+  const editVideos = editItems.filter((it) => it.video).length;
+  const editPick = ["drone-idjen", "statik-2026-reveal", "logo-reveal-3d"]
+    .map((k) => editItems.findIndex((it) => it.video && it.video.includes(k))).filter((i) => i >= 0);
+  const itProjects = PROJECTS.filter((p) => p.category === "app");
+  const itItems = itProjects.flatMap((p) => p.images.filter((im) => !im.noSlide)
+    .map((im) => ({ src: im.src, cap: `${p.title.split(" — ")[0]} — ${im.cap || ""}` })));
+  const certYears = (() => {
+    const ys = CERTS.flatMap((c) => (c.date.match(/\d{4}/g) || []).map(Number));
+    return ys.length ? `${Math.min(...ys)}–${Math.max(...ys)}` : "";
+  })();
+  const ARCHIVE = [
+    {
+      count: editItems.length, label: "Hasil Editing", sub: `${editVideos} video · ${editItems.length - editVideos} gambar`,
+      papers: editPick.map((i) => ({ src: editItems[i].src, cap: editItems[i].cap, run: () => openLightbox(editItems, i) })),
+      open: () => openLightbox(editItems, 0),
+    },
+    {
+      count: itProjects.length, label: "Proyek TI & Developer", sub: `Aplikasi · ${itItems.length} media`,
+      papers: itProjects.map((p) => ({ src: (p.images[0] || {}).src || p.cover, cap: p.title, run: () => openProject(p.id) })),
+      open: () => openLightbox(itItems, 0),
+    },
+    {
+      count: CERTS.length, label: "Sertifikat", sub: `${certYears} · ${new Set(CERTS.map((c) => c.org)).size} lembaga`,
+      papers: CERTS.map((c, i) => ({ src: c.src, cap: c.cap, run: () => openLightbox(CERTS, i) })),
+      open: () => openLightbox(CERTS, 0),
+    },
+  ];
+  certGrid.innerHTML = ARCHIVE.map((f, k) => {
+    const n = f.papers.length;
+    return `<div class="folder reveal" style="transition-delay:${k * 90}ms">
+      <span class="folder__back" aria-hidden="true"></span>
+      <span class="folder__papers" style="--step:${n > 3 ? 28 : 40}%;--rot:${n > 3 ? 8 : 11}deg">${f.papers.map((c, j) =>
+        `<button type="button" class="folder__paper" data-paper="${k}:${j}" tabindex="-1" style="--o:${(j - (n - 1) / 2).toFixed(2)};--j:${j}" aria-label="Buka: ${esc(c.cap)}"><img src="${c.src}" alt="" loading="lazy" draggable="false"></button>`).join("")}</span>
+      <button type="button" class="folder__front" data-folder="${k}" aria-label="Buka map ${esc(f.label)} (${f.count})">
+        <span class="folder__count">${f.count}</span>
+        <span class="folder__label">${esc(f.label)}</span>
+        <span class="folder__sub mono">${esc(f.sub)}</span>
+        <span class="folder__dots" aria-hidden="true">···</span>
+      </button>
+    </div>`;
+  }).join("");
+  certGrid.addEventListener("click", (e) => {
+    /* Lepas fokus supaya map menutup lagi begitu kursor keluar */
+    const hit = e.target.closest("[data-paper], [data-folder]"); if (hit && e.detail) hit.blur();
+    const paper = e.target.closest("[data-paper]");
+    if (paper) { const [k, j] = paper.dataset.paper.split(":").map(Number); ARCHIVE[k].papers[j].run(); return; }
+    const front = e.target.closest("[data-folder]"); if (front) ARCHIVE[+front.dataset.folder].open();
+  });
 
   /* =========================================================
      CONTACT — stars, card tilt, copy, form
@@ -1005,7 +1013,7 @@
      ========================================================= */
   const SECTIONS = [
     ["home", "Home"], ["work", "Karya pilihan"], ["tools", "Tools & keterampilan"], ["expertise", "Keahlian"],
-    ["highlights", "Highlights & tentang saya"], ["journey", "Perjalanan"], ["gallery", "Galeri event"], ["proof", "Bukti kerja"], ["contact", "Kontak"],
+    ["highlights", "Highlights & tentang saya"], ["journey", "Perjalanan"], ["proof", "Bukti kerja"], ["contact", "Kontak"],
   ];
   const go = (id) => document.getElementById(id).scrollIntoView({ behavior: "smooth" });
   const PALETTE = [
