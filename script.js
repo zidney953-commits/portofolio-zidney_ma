@@ -269,7 +269,7 @@
       <div class="work-card__media fit" style="--img:url('${p.cover}')">
         ${p.coverVideo || p.coverPlaylist
           ? `<video class="work-card__video" src="${coverList(p)[0] || p.coverVideo}" poster="${p.coverPoster || p.cover}" muted${p.coverPlaylist ? ` data-playlist="${esc(coverList(p).join("|"))}"` : " loop"} playsinline preload="metadata" aria-label="${esc(p.title)}"></video>`
-          : `<img src="${p.cover}" alt="${esc(p.title)}" loading="lazy" draggable="false"${p.coverSlides ? ` class="work-card__slide" data-slides="${esc(p.images.map((im) => im.src).join("|"))}"` : ""}>`}
+          : `<img src="${p.cover}" alt="${esc(p.title)}" loading="lazy" draggable="false"${p.coverSlides ? ` class="work-card__slide" data-slides="${esc([...new Set([p.cover, ...p.images.filter((im) => !im.noSlide).map((im) => im.src)])].join("|"))}"` : ""}>`}
         <span class="work-card__badge mono">${p.images.length + projVideos(p).length} media</span>
       </div>
       <div class="work-card__body">
@@ -297,6 +297,7 @@
             <p class="eyebrow mono">Bidang ${esc(f.no)} · ${pad(list.length)} proyek</p>
             <h3 class="work-field__title">${esc(f.title)} <em>${esc(f.em)}</em></h3>
             <p class="work-field__desc">${esc(f.desc)}</p>
+            ${f.note ? `<p class="work-field__note"><span class="work-field__spark" aria-hidden="true">✳</span>${esc(f.note)}</p>` : ""}
           </div>
           ${chips}
         </div>
@@ -374,40 +375,82 @@
   });
 
   /* Project modal */
-  const pm = { el: $("#projectModal"), items: [], idx: 0 };
-  function openProject(id, startIdx = 0) {
+  const pm = { el: $("#projectModal"), items: [], idx: 0, token: 0 };
+  /* Media dikelompokkan per bentuk: landscape → portrait → 1:1.
+     Rasio dibaca dari thumbnail (poster video / gambarnya) lalu disimpan. */
+  const PM_GROUPS = [["l", "Landscape"], ["p", "Portrait"], ["s", "Persegi 1:1"]];
+  const PM_PREVIEW = 4;
+  const ratioCache = new Map();
+  const thumbOf = (it) => (it.video ? it.poster : it.src);
+  const measureRatio = (src) => {
+    if (!ratioCache.has(src)) ratioCache.set(src, new Promise((res) => {
+      const im = new Image();
+      im.onload = () => res(im.naturalWidth / im.naturalHeight || 16 / 9);
+      im.onerror = () => res(16 / 9);
+      im.src = src;
+    }));
+    return ratioCache.get(src);
+  };
+  const shapeOf = (r) => (r > 1.1 ? "l" : r < 0.9 ? "p" : "s");
+  async function openProject(id) {
     const p = projectById(id); if (!p) return;
-    pm.items = [...projVideos(p).map((v) => ({ ...v, video: true })), ...p.images];
-    $("#pmMeta").textContent = `${catLabel(p.category)} · ${p.year} · ${pm.items.length} media`;
+    const all = [...projVideos(p).map((v) => ({ ...v, video: true })), ...p.images];
+    const token = ++pm.token;
+    pm.items = [];
+    $("#pmStage").innerHTML = ""; $("#pmCounter").textContent = ""; $("#pmThumbs").innerHTML = "";
+    $("#pmPrev").hidden = $("#pmNext").hidden = true;
+    $("#pmMeta").textContent = `${catLabel(p.category)} · ${p.year} · ${all.length} media`;
     $("#pmTitle").textContent = p.title;
     $("#pmTags").innerHTML = p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("");
     $("#pmDesc").textContent = p.description;
     $("#pmRoles").innerHTML = p.roles.map((r) => `<li>${esc(r)}</li>`).join("");
     $("#pmFacts").innerHTML = Object.entries(p.facts || {}).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
     $("#pmLinks").innerHTML = (p.links || []).map((l) => `<a class="btn btn--ghost btn--sm" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join("");
-    $("#pmThumbs").innerHTML = pm.items.map((it, i) =>
-      `<button type="button" data-i="${i}" class="${it.video ? "is-video" : ""}" aria-label="Media ${i + 1}"><img src="${it.video ? it.poster : it.src}" alt="" loading="lazy" draggable="false"></button>`).join("");
-    showPm(startIdx);
     if (pm.el.hidden) openModal(pm.el);
     pm.el.querySelector(".modal__panel").scrollTop = 0;
+    const shapes = (await Promise.all(all.map((it) => measureRatio(thumbOf(it))))).map(shapeOf);
+    if (token !== pm.token) return;
+    $("#pmThumbs").innerHTML = PM_GROUPS.map(([g, label]) => {
+      const list = all.filter((_, i) => shapes[i] === g);
+      if (!list.length) return "";
+      const start = pm.items.length;
+      pm.items.push(...list);
+      return `<section class="pm__group pm__group--${g}">
+        <header class="pm__group-head mono"><span>${label}</span><i></i><span>${pad(list.length)}</span></header>
+        <div class="pm__grid">${list.map((it, k) =>
+          `<button type="button" data-i="${start + k}" class="${it.video ? "is-video" : ""}${k >= PM_PREVIEW ? " is-extra" : ""}" aria-label="${esc(it.cap || `Media ${start + k + 1}`)}"><img src="${thumbOf(it)}" alt="" loading="lazy" draggable="false"></button>`).join("")}</div>
+        ${list.length > PM_PREVIEW ? `<div class="center"><button type="button" class="btn btn--ghost btn--sm pm__more" data-total="${list.length}">Tampilkan semua (${list.length})</button></div>` : ""}
+      </section>`;
+    }).join("");
+    showPm(0);
   }
   function showPm(i) {
     const n = pm.items.length;
+    if (!n) return;
     pm.idx = (i + n) % n;
     const it = pm.items[pm.idx];
     $("#pmStage").innerHTML = it.video
       ? `<video src="${it.src}" poster="${it.poster}" controls playsinline muted autoplay loop></video>`
       : `<img src="${it.src}" alt="${esc(it.cap || "")}" draggable="false">`;
     $("#pmCounter").textContent = `${pad(pm.idx + 1)} / ${pad(n)}${it.cap ? " · " + it.cap : ""}`;
-    $$("#pmThumbs button").forEach((b, j) => b.classList.toggle("is-active", j === pm.idx));
-    const active = $(`#pmThumbs button[data-i="${pm.idx}"]`);
-    if (active) active.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    $$("#pmThumbs [data-i]").forEach((b) => b.classList.toggle("is-active", +b.dataset.i === pm.idx));
     const multi = n > 1;
     $("#pmPrev").hidden = !multi; $("#pmNext").hidden = !multi;
   }
   $("#pmPrev").addEventListener("click", () => showPm(pm.idx - 1));
   $("#pmNext").addEventListener("click", () => showPm(pm.idx + 1));
-  $("#pmThumbs").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) showPm(+b.dataset.i); });
+  $("#pmThumbs").addEventListener("click", (e) => {
+    const more = e.target.closest(".pm__more");
+    if (more) {
+      const g = more.closest(".pm__group"), open = g.classList.toggle("is-open");
+      more.textContent = open ? "Tampilkan lebih sedikit" : `Tampilkan semua (${more.dataset.total})`;
+      if (!open) g.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      return;
+    }
+    const b = e.target.closest("[data-i]"); if (!b) return;
+    showPm(+b.dataset.i);
+    $(".pm__viewer", pm.el).scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
   addSwipe($("#pmStage"), (dir) => showPm(pm.idx + dir));
 
   /* =========================================================
@@ -1038,7 +1081,9 @@
   audio.preload = "none";
   const mu = { btn: $("#musicPlay"), idx: 0, loaded: -1, playing: false };
   const svg16 = (d) => `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
-  const ICON_PLAY = svg16("M8 5v14l11-7z"), ICON_PAUSE = svg16("M7 5h3.5v14H7zM13.5 5H17v14h-3.5z");
+  /* Diam: ikon not musik. Diputar: animasi bar volume (equalizer) */
+  const ICON_PLAY = svg16("M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z");
+  const ICON_PAUSE = `<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
   const trackName = (i) => `${TRACKS[i].title} — ${TRACKS[i].artist}`;
 
   function renderPlaying() {
@@ -1066,15 +1111,6 @@
   });
 
   mu.btn.addEventListener("click", toggleMusic);
-  $("#musicNext").addEventListener("click", () => {
-    if (TRACKS.length === 1) audio.currentTime = 0;   // cuma satu lagu: ulang dari awal
-    playTrack(mu.idx + 1);
-  });
-  $("#musicPrev").addEventListener("click", () => {
-    if (mu.loaded === mu.idx && audio.currentTime > 3) { audio.currentTime = 0; return playTrack(mu.idx); }
-    if (TRACKS.length === 1) audio.currentTime = 0;
-    playTrack(mu.idx - 1);
-  });
   renderPlaying();
 
   /* =========================================================

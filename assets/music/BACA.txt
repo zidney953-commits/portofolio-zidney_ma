@@ -1,5 +1,5 @@
-Taruh file MP3 lagu di folder ini dengan nama PERSIS:
+File lagu di folder ini:
 
-victory.mp3
+shine.mp3 — "Shine" oleh Onycs (musik bebas royalti, via BreakingCopyright)
 
 Judul & nama file diatur di data.js (bagian MUSIC). Kalau filenya belum ada, website memunculkan pesan "File lagu belum ada".
